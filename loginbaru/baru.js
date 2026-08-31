@@ -1,6 +1,15 @@
-const togglePassword = document.querySelector("#togglePassword");
+﻿const togglePassword = document.querySelector("#togglePassword");
 const passwordInput = document.querySelector("#password");
 const loginForm = document.getElementById("loginForm");
+
+// Menggunakan IP lokal untuk pengembangan
+const BASE_URL = (() => {
+  const hostname = window.location.hostname;
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return "http://127.0.0.1:8000";
+  }
+  return `http://${hostname}:8000`;
+})();
 
 // 1. Fungsi Toggle Password
 togglePassword.addEventListener("click", function () {
@@ -28,28 +37,18 @@ loginForm.addEventListener("submit", async function (e) {
   btnLogin.disabled = true;
 
   try {
-<<<<<<< HEAD
-    const response = await fetch(
-      "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/login",
-=======
-    const response = await fetch("http://127.0.0.1:8000/api/akademik/login",
->>>>>>> 2bf585840cdecd2d265ff718cf01ea7adf76d7d8
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-<<<<<<< HEAD
-          "ngrok-skip-browser-warning": "true",
-=======
->>>>>>> 2bf585840cdecd2d265ff718cf01ea7adf76d7d8
-        },
-        body: JSON.stringify({
-          email: email,
-          password: password,
-        }),
+    const response = await fetch(`${BASE_URL}/api/akademik/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+
       },
-    );
+      body: JSON.stringify({
+        email: email,
+        password: password,
+      }),
+    });
 
     const result = await response.json();
 

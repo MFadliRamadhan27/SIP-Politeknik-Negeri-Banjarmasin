@@ -1,6 +1,6 @@
 # API Documentation — Sistem Akademik Simpadu
 
-> **Base URL:** `http://admin4e06.vps-poliban.my.id`  
+> **Base URL:** `http://10.51.47.48`  
 > **Auth:** JWT Bearer Token  
 > **Total Endpoint:** 67
 
@@ -8,16 +8,16 @@
 
 ## Daftar Role
 
-| role_id | Nama Role |
-|---------|-----------|
-| 1 | Super Admin |
-| 2 | Admin Akademik |
-| 3 | Admin Pegawai |
-| 4 | Admin Mahasiswa |
-| 5 | Admin Keuangan |
-| 6 | Mahasiswa |
-| 7 | Dosen |
-| 8 | Pegawai |
+| role_id | Nama Role       |
+| ------- | --------------- |
+| 1       | Super Admin     |
+| 2       | Admin Akademik  |
+| 3       | Admin Pegawai   |
+| 4       | Admin Mahasiswa |
+| 5       | Admin Keuangan  |
+| 6       | Mahasiswa       |
+| 7       | Dosen           |
+| 8       | Pegawai         |
 
 > **Multi-Role:** Admin dengan id 2–5 (Admin Akademik, Admin Pegawai, Admin Mahasiswa, Admin Keuangan) dan Dosen (7) juga otomatis memiliki role 8 (`pegawai`). Super Admin (1) dan Mahasiswa (6) hanya memiliki 1 role.
 
@@ -32,6 +32,7 @@ Login semua role. Return data user lengkap dan bearer token.
 **Hak Akses:** Public
 
 **JSON Body:**
+
 ```json
 {
   "email": "superadmin@simpadu.ac.id",
@@ -40,6 +41,7 @@ Login semua role. Return data user lengkap dan bearer token.
 ```
 
 **Contoh Response:**
+
 ```json
 {
   "id": 1,
@@ -67,6 +69,7 @@ Menampilkan seluruh user.
 **Hak Akses:** Super Admin
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -91,6 +94,7 @@ Membuat akun (semua role).
 **Hak Akses:** Super Admin
 
 **JSON Body:**
+
 ```json
 {
   "name": "budi Setiawan antonio",
@@ -115,12 +119,13 @@ Mengubah data user. Semua field opsional — hanya field yang dikirim yang di-up
 
 **Hak Akses:** Semua Admin (Super Admin, Admin Akademik, Admin Pegawai, Admin Mahasiswa, Admin Keuangan)
 
-| Role | Update Siapa | role_id & status |
-|------|-------------|------------------|
-| Super Admin (1) | Semua user | ✅ Bisa |
-| Admin 2,3,4,5 | Hanya diri sendiri | ❌ Tidak bisa |
+| Role            | Update Siapa       | role_id & status |
+| --------------- | ------------------ | ---------------- |
+| Super Admin (1) | Semua user         | ✅ Bisa          |
+| Admin 2,3,4,5   | Hanya diri sendiri | ❌ Tidak bisa    |
 
 **JSON Body (Super Admin):**
+
 ```json
 {
   "name": "Budi Setiawan",
@@ -136,6 +141,7 @@ Mengubah data user. Semua field opsional — hanya field yang dikirim yang di-up
 ```
 
 **JSON Body (Admin non-Super Admin — hanya diri sendiri):**
+
 ```json
 {
   "name": "Nama Baru",
@@ -165,6 +171,7 @@ Reset password user. Password baru otomatis di-hash oleh Laravel.
 **Hak Akses:** Semua admin (Super Admin, Admin Akademik, Admin Pegawai, Admin Mahasiswa, Admin Keuangan)
 
 **JSON Body:**
+
 ```json
 {
   "password": "newpassword123"
@@ -178,6 +185,7 @@ Reset password user. Password baru otomatis di-hash oleh Laravel.
 > Admin Akademik memiliki akses terbanyak — **42 endpoint**.
 
 #### #3. PUT `/api/akademik/users/{id_user}`
+
 Mengubah data akun sendiri. 🔒 Self-access.
 
 ---
@@ -199,6 +207,7 @@ Menambahkan tahun akademik baru.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "id": "20261",
@@ -224,6 +233,7 @@ Mengubah data tahun akademik (misalnya mengubah status dari nonaktif ke aktif).
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "id": "20261",
@@ -243,6 +253,7 @@ Menampilkan seluruh data semester beserta relasi tahun akademik.
 **Hak Akses:** Semua admin + Mahasiswa
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -268,6 +279,7 @@ Menambahkan semester baru.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "tahun_akademik_id": 20271,
@@ -313,6 +325,7 @@ Menampilkan seluruh data kelas. Response menyertakan `kapasitas_mahasiswa` dan `
 | `search` | string | Cari berdasarkan `nama_kelas` (LIKE). |
 
 **Contoh Request:**
+
 ```
 GET /api/akademik/kelas?tahun_akademik_id=20261&search=TI
 ```
@@ -326,6 +339,7 @@ Menampilkan detail satu kelas + daftar mahasiswa + dosen pengajar.
 **Hak Akses:** Semua admin (kecuali Mahasiswa)
 
 **Contoh Response:**
+
 ```json
 {
   "kelas": {
@@ -388,6 +402,7 @@ Menambahkan kelas.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "tahun_akademik_id": 20252,
@@ -419,6 +434,7 @@ Admin Akademik mengassign dosen pengajar ke kelas + mata kuliah. Jika kombinasi 
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "mata_kuliah_id": 5,
@@ -428,6 +444,7 @@ Admin Akademik mengassign dosen pengajar ke kelas + mata kuliah. Jika kombinasi 
 ```
 
 **Response (201 — dibuat baru):**
+
 ```json
 {
   "message": "Dosen berhasil diassign ke kelas",
@@ -450,6 +467,7 @@ Admin Akademik mengassign dosen pengajar ke kelas + mata kuliah. Jika kombinasi 
 ```
 
 **Response (200 — di-update):**
+
 ```json
 {
   "message": "Dosen berhasil diubah",
@@ -468,6 +486,7 @@ Admin Akademik mengubah dosen pada jadwal yang sudah ada. `{id}` adalah `jadwals
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "dosen_id": 10
@@ -485,6 +504,7 @@ Menampilkan beban mengajar seluruh dosen. Data dikelompokkan per dosen → mata 
 **Hak Akses:** Admin Akademik
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -556,12 +576,13 @@ Menambahkan Nilai Mahasiswa.
 **Hak Akses:** Admin Pegawai, Dosen
 
 **JSON Body:**
+
 ```json
 {
   "user_id": 15,
   "mata_kuliah_id": 5,
   "kelas_id": 1,
-  "nilai_akhir": 88.00,
+  "nilai_akhir": 88.0,
   "grade": "A",
   "keterangan": "Lulus"
 }
@@ -578,13 +599,14 @@ Menampilkan KHS. Menggabungkan tabel `k_h_s` (IP Semester/Kumulatif) dengan tabe
 **Hak Akses:** Admin Akademik, Mahasiswa (self-access)
 
 **Contoh Response:**
+
 ```json
 [
   {
     "nama_mahasiswa": "Budi Setiawan",
     "tahun_akademik": "2025 Ganjil",
     "semester_khs": 3,
-    "ip_semester": 3.80,
+    "ip_semester": 3.8,
     "detail_nilai": [
       { "id_mk": 5, "nama_mk": "Pemrograman Web Backend", "grade": "A" },
       { "id_mk": 6, "nama_mk": "Pengantar Bisnis", "grade": "B" }
@@ -594,10 +616,8 @@ Menampilkan KHS. Menggabungkan tabel `k_h_s` (IP Semester/Kumulatif) dengan tabe
     "nama_mahasiswa": "Budi Setiawan",
     "tahun_akademik": "2025 Genap",
     "semester_khs": 4,
-    "ip_semester": 3.50,
-    "detail_nilai": [
-      { "id_mk": 16, "nama_mk": "Struktur Data", "grade": "A" }
-    ]
+    "ip_semester": 3.5,
+    "detail_nilai": [{ "id_mk": 16, "nama_mk": "Struktur Data", "grade": "A" }]
   }
 ]
 ```
@@ -611,6 +631,7 @@ Mengupdate isi pertemuan (p1-p16) di tabel `mahasiswa_kelas_mk`.
 **Hak Akses:** Admin Pegawai, Dosen
 
 **JSON Body:**
+
 ```json
 {
   "p1": "H",
@@ -654,6 +675,7 @@ Menambahkan Jurusan Baru.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "nama_jurusan": "Teknik Mesin"
@@ -669,6 +691,7 @@ Mengubah nama jurusan berdasarkan ID.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "nama_jurusan": "Teknik Elektro"
@@ -692,6 +715,7 @@ Menambahkan Prodi baru dan relasi ke Jurusan.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "jurusan_id": 1,
@@ -708,6 +732,7 @@ Mengubah prodi berdasarkan ID.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "jurusan_id": 1,
@@ -735,12 +760,12 @@ Menampilkan daftar mata kuliah. Gunakan query param `tahun_akademik_id` untuk fi
 
 **Hak Akses:** Admin Akademik, Admin Mahasiswa, Dosen, Mahasiswa
 
-| Cara | URL | Hasil |
-|------|-----|-------|
-| Semua | `GET /api/akademik/mata-kuliah` | Semua matakuliah |
-| Filter tahun | `GET /api/akademik/mata-kuliah?tahun_akademik_id=20261` | Matakuliah yang punya jadwal di tahun 20261 |
-| Search | `GET /api/akademik/mata-kuliah?search=Pemrograman` | Matakuliah dengan `nama_mk` mengandung "Pemrograman" |
-| Gabungan | `GET /api/akademik/mata-kuliah?tahun_akademik_id=20261&search=Web` | Filter tahun + search |
+| Cara         | URL                                                                | Hasil                                                |
+| ------------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
+| Semua        | `GET /api/akademik/mata-kuliah`                                    | Semua matakuliah                                     |
+| Filter tahun | `GET /api/akademik/mata-kuliah?tahun_akademik_id=20261`            | Matakuliah yang punya jadwal di tahun 20261          |
+| Search       | `GET /api/akademik/mata-kuliah?search=Pemrograman`                 | Matakuliah dengan `nama_mk` mengandung "Pemrograman" |
+| Gabungan     | `GET /api/akademik/mata-kuliah?tahun_akademik_id=20261&search=Web` | Filter tahun + search                                |
 
 **Query Parameters:**
 | Param | Tipe | Keterangan |
@@ -749,6 +774,7 @@ Menampilkan daftar mata kuliah. Gunakan query param `tahun_akademik_id` untuk fi
 | `search` | string | Cari berdasarkan `nama_mk` (LIKE). |
 
 **Error Response (Mahasiswa tanpa param):**
+
 ```json
 {
   "message": "Parameter tahun_akademik_id wajib diisi"
@@ -763,8 +789,8 @@ Menampilkan detail satu mata kuliah berdasarkan `id_mk`.
 
 **Hak Akses:** Admin Akademik, Admin Mahasiswa, Dosen, Mahasiswa
 
-| Cara | URL | Hasil |
-|------|-----|-------|
+| Cara   | URL                               | Hasil                              |
+| ------ | --------------------------------- | ---------------------------------- |
 | Detail | `GET /api/akademik/mata-kuliah/9` | Detail matakuliah dengan `id_mk=9` |
 
 > **Mahasiswa (role 6):** Hanya bisa melihat detail MK yang dia ambil. Jika tidak terdaftar → **403** `"Anda tidak terdaftar di mata kuliah ini"`.
@@ -778,6 +804,7 @@ Menambahkan data mata kuliah baru.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "prodi_id": 3,
@@ -799,6 +826,7 @@ Mengubah informasi mata kuliah.
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "prodi_id": 3,
@@ -836,6 +864,7 @@ Mendaftarkan mahasiswa ke sebuah kelas dan mata kuliah (Plotting manual).
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "mata_kuliah_id": 5,
@@ -847,6 +876,7 @@ Mendaftarkan mahasiswa ke sebuah kelas dan mata kuliah (Plotting manual).
 ```
 
 > **Validasi Backend:**
+>
 > - `mata_kuliah_id` wajib ada di tabel `mata_kuliahs`
 > - `id_kelas` wajib ada di tabel `kelas`
 > - `dosen_id` wajib ada di `users` dengan `role_id = 7` (dosen)
@@ -861,6 +891,7 @@ Mengubah data plotting (pindah kelas / ganti dosen).
 **Hak Akses:** Admin Akademik
 
 **JSON Body:**
+
 ```json
 {
   "mata_kuliah_id": 5,
@@ -888,6 +919,7 @@ Menampilkan list seluruh dosen pengajar yang berstatus aktif (role_id = 7, statu
 **Hak Akses:** Super Admin, Admin Akademik, Admin Mahasiswa
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -911,39 +943,51 @@ Menampilkan list seluruh dosen pengajar yang berstatus aktif (role_id = 7, statu
 ## 🟡 ADMIN PEGAWAI (role_id: 3)
 
 #### #3. PUT `/api/akademik/users/{id_user}`
+
 Mengubah data akun sendiri. 🔒 Self-access.
 
 #### #5. GET `/api/akademik/tahun-akademik`
+
 Menampilkan seluruh data tahun akademik.
 
 #### #7. GET `/api/akademik/kelas`
+
 Menampilkan seluruh data kelas.
 
 #### #8. GET `/api/akademik/kelas/{id_kelas}`
+
 Menampilkan detail satu kelas.
 
 #### #14. POST `/api/akademik/nilais`
+
 Menambahkan Nilai Mahasiswa.
 
 #### #16. PUT `/api/akademik/pertemuan/{id_mahasiswa_mk}`
+
 Mengupdate isi absensi pertemuan p1-p16.
 
 #### #21. GET `/api/akademik/mata-kuliah`
+
 Menampilkan daftar mata kuliah.
 
 #### #22. GET `/api/akademik/mata-kuliah/{id_mk}`
+
 Menampilkan detail satu mata kuliah.
 
 #### #25. GET `/api/akademik/mahasiswa-kelas`
+
 Menampilkan seluruh data plotting.
 
 #### #26. GET `/api/akademik/mahasiswa-kelas/{id}`
+
 Menampilkan detail plotting.
 
 #### #38. GET `/api/akademik/jadwal`
+
 Menampilkan seluruh jadwal. **Dosen hanya melihat jadwal miliknya sendiri.**
 
 #### #39. GET `/api/akademik/jadwal/{id}`
+
 Menampilkan detail jadwal + daftar mahasiswa. **Dosen hanya lihat jika miliknya, else 403.**
 
 #### #46. GET `/api/akademik/dosen/kelas`
@@ -953,6 +997,7 @@ Menampilkan daftar kelas yang diajar oleh dosen/pegawai yang sedang login (berda
 **Hak Akses:** Admin Pegawai, Dosen
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -986,6 +1031,7 @@ Membuat akun dosen baru. `role_id` otomatis 7, `status` otomatis `aktif`, dan ot
 **Hak Akses:** Admin Pegawai
 
 **JSON Body:**
+
 ```json
 {
   "name": "Ahmad Fauzi",
@@ -997,6 +1043,7 @@ Membuat akun dosen baru. `role_id` otomatis 7, `status` otomatis `aktif`, dan ot
 ```
 
 **Contoh Response:**
+
 ```json
 {
   "message": "Dosen created successfully",
@@ -1019,27 +1066,35 @@ Membuat akun dosen baru. `role_id` otomatis 7, `status` otomatis `aktif`, dan ot
 > **⚠️ PENTING — UNIQUE:** `username`, `email`, dan `nomor_identitas` bersifat **UNIQUE** (tidak boleh sama dengan user lain yang sudah ada). Jangan copy-paste contoh di atas mentah-mentah — ganti nilainya setiap membuat dosen baru. Jika error `422` dengan pesan _"has already been taken"_, berarti data tersebut sudah dipakai.
 
 #### #51. GET `/api/akademik/semester`
+
 Menampilkan seluruh data semester.
 
 #### #55. GET `/api/akademik/jadwal/{jadwalId}/materi`
+
 Menampilkan seluruh materi pertemuan.
 
 #### #56. GET `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}`
+
 Menampilkan detail satu materi.
 
 #### #57. PUT `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}`
+
 Simpan/update topik & deskripsi materi.
 
 #### #58. POST `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/upload`
+
 Upload file materi.
 
 #### #59. DELETE `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/file`
+
 Hapus file materi.
 
 #### #60. GET `/api/akademik/materi/download/{id}`
+
 Download file materi.
 
 #### #61. POST `/api/akademik/jadwal/{jadwalId}/pertemuan/{pertemuanKe}/presensi`
+
 Batch update presensi semua mahasiswa.
 
 **Total: 23 endpoint**
@@ -1049,45 +1104,59 @@ Batch update presensi semua mahasiswa.
 ## 🟤 ADMIN MAHASISWA (role_id: 4)
 
 #### #3. PUT `/api/akademik/users/{id_user}`
+
 Mengubah data akun sendiri. 🔒 Self-access.
 
 #### #5. GET `/api/akademik/tahun-akademik`
+
 Menampilkan seluruh data tahun akademik.
 
 #### #7. GET `/api/akademik/kelas`
+
 Menampilkan seluruh data kelas.
 
 #### #8. GET `/api/akademik/kelas/{id_kelas}`
+
 Menampilkan detail satu kelas.
 
 #### #9. GET `/api/akademik/kelas/{id_kelas}/mahasiswa`
+
 Menampilkan daftar mahasiswa di kelas tersebut.
 
 #### #13. GET `/api/akademik/nilais/mahasiswa/{user_id}`
+
 Menampilkan semua nilai matakuliah dari satu mahasiswa.
 
 #### #15. GET `/api/akademik/mahasiswa/{user_id}/khs`
+
 Menampilkan KHS (riwayat per semester) + detail nilai.
 
 #### #17. GET `/api/akademik/jurusan`
+
 Menampilkan seluruh Jurusan beserta Prodi-nya.
 
 #### #21. GET `/api/akademik/mata-kuliah`
+
 Menampilkan daftar mata kuliah.
 
 #### #22. GET `/api/akademik/mata-kuliah/{id_mk}`
+
 Menampilkan detail satu mata kuliah.
 
 #### #25. GET `/api/akademik/mahasiswa-kelas`
+
 Menampilkan seluruh data plotting mahasiswa.
 
 #### #26. GET `/api/akademik/mahasiswa-kelas/{id}`
+
 Menampilkan detail plotting.
+
 #### #30. GET `/api/akademik/users/mahasiswa/{nim}`
 
 Menampilkan data mahasiswa + prodi + semester_sekarang + tahun_masuk.
 
 **Contoh Response:**
+
 ```json
 {
   "id": 15,
@@ -1110,9 +1179,11 @@ Menampilkan data mahasiswa + prodi + semester_sekarang + tahun_masuk.
 > `prodi_id` dan `semester_id` berasal dari kolom di tabel `users` yang diisi saat registrasi mahasiswa. `semester_sekarang` adalah `nomor_semester` dari relasi `semester`. `tahun_masuk` adalah tahun akademik saat mahasiswa pertama kali mendaftar.
 
 #### #31. GET `/api/akademik/prodis`
+
 Menampilkan seluruh Prodi dengan relasi Jurusan.
 
 #### #32. GET `/api/akademik/tahun-akademik/aktif`
+
 Menampilkan tahun akademik yang status-nya aktif.
 
 ---
@@ -1125,6 +1196,7 @@ Mahasiswa langsung ditempatkan ke semester dan program studi yang dipilih.
 **Hak Akses:** Super Admin, Admin Mahasiswa
 
 **JSON Body:**
+
 ```json
 {
   "name": "budi Setiawan antonio",
@@ -1138,6 +1210,7 @@ Mahasiswa langsung ditempatkan ke semester dan program studi yang dipilih.
 ```
 
 **Contoh Response:**
+
 ```json
 {
   "message": "Mahasiswa created successfully",
@@ -1151,9 +1224,7 @@ Mahasiswa langsung ditempatkan ke semester dan program studi yang dipilih.
     "prodi_id": 3,
     "semester_id": 1,
     "status": "aktif",
-    "roles": [
-      { "id_role": 6, "nama_role": "mahasiswa" }
-    ],
+    "roles": [{ "id_role": 6, "nama_role": "mahasiswa" }],
     "prodi": {
       "id": 3,
       "jurusan_id": 2,
@@ -1198,6 +1269,7 @@ Menampilkan list seluruh mahasiswa (role_id = 6) beserta prodi, semester, dan ta
 **Hak Akses:** Super Admin, Admin Akademik, Admin Mahasiswa
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -1210,9 +1282,7 @@ Menampilkan list seluruh mahasiswa (role_id = 6) beserta prodi, semester, dan ta
     "prodi_id": 3,
     "semester_id": 1,
     "status": "aktif",
-    "roles": [
-      { "id_role": 6, "nama_role": "mahasiswa" }
-    ],
+    "roles": [{ "id_role": 6, "nama_role": "mahasiswa" }],
     "prodi": {
       "id": 3,
       "jurusan_id": 2,
@@ -1251,6 +1321,7 @@ Mengubah status mahasiswa (aktif/nonaktif).
 **Hak Akses:** Super Admin, Admin Mahasiswa
 
 **JSON Body:**
+
 ```json
 {
   "status": "nonaktif"
@@ -1274,9 +1345,11 @@ Menampilkan kabupaten dalam satu provinsi.
 **Hak Akses:** Super Admin, Admin Mahasiswa
 
 #### #51. GET `/api/akademik/semester`
+
 Menampilkan seluruh data semester.
 
 #### #54. GET `/api/akademik/semester/aktif`
+
 Menampilkan hanya semester yang status-nya aktif.
 
 **Total: 24 endpoint**
@@ -1286,15 +1359,19 @@ Menampilkan hanya semester yang status-nya aktif.
 ## 🟢 ADMIN KEUANGAN (role_id: 5)
 
 #### #3. PUT `/api/akademik/users/{id_user}`
+
 Mengubah data akun sendiri. 🔒 Self-access.
 
 #### #5. GET `/api/akademik/tahun-akademik`
+
 Menampilkan seluruh data tahun akademik.
 
 #### #7. GET `/api/akademik/kelas`
+
 Menampilkan seluruh data kelas.
 
 #### #8. GET `/api/akademik/kelas/{id_kelas}`
+
 Menampilkan detail satu kelas.
 
 ---
@@ -1330,9 +1407,11 @@ Menampilkan hanya tahun akademik yang status-nya aktif.
 **Hak Akses:** Super Admin, Admin Akademik, Admin Keuangan
 
 #### #51. GET `/api/akademik/semester`
+
 Menampilkan seluruh data semester.
 
 #### #54. GET `/api/akademik/semester/aktif`
+
 Menampilkan hanya semester yang status-nya aktif.
 
 **Total: 10 endpoint**
@@ -1353,6 +1432,7 @@ Menampilkan hanya semester yang status-nya aktif.
 Menampilkan seluruh materi dari satu jadwal (16 pertemuan).
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -1377,6 +1457,7 @@ Menampilkan seluruh materi dari satu jadwal (16 pertemuan).
 Menampilkan detail satu pertemuan. Jika materi belum pernah disimpan, response tetap dikembalikan dengan nilai `null`.
 
 **Contoh Response:**
+
 ```json
 {
   "id": 1,
@@ -1397,6 +1478,7 @@ Menampilkan detail satu pertemuan. Jika materi belum pernah disimpan, response t
 Menyimpan / mengupdate topik dan deskripsi materi untuk satu pertemuan.
 
 **JSON Body:**
+
 ```json
 {
   "topik_materi": "Pengenalan Algoritma",
@@ -1414,11 +1496,12 @@ Upload file materi (PDF, DOCX, PPT, XLSX) untuk satu pertemuan. File lama akan o
 
 **Request:** `multipart/form-data`
 
-| Field | Tipe | Keterangan |
-|-------|------|------------|
+| Field  | Tipe | Keterangan                                                      |
+| ------ | ---- | --------------------------------------------------------------- |
 | `file` | File | Wajib. Max 10MB. Format: `pdf, doc, docx, ppt, pptx, xls, xlsx` |
 
 **Contoh Response:**
+
 ```json
 {
   "message": "File uploaded successfully",
@@ -1458,6 +1541,7 @@ Batch update presensi untuk satu pertemuan — mengisi absensi semua mahasiswa s
 **Hak Akses:** Super Admin (1), Admin Akademik (2), Admin Pegawai (3), Dosen (7)
 
 **JSON Body:**
+
 ```json
 {
   "presensi": [
@@ -1473,6 +1557,7 @@ Batch update presensi untuk satu pertemuan — mengisi absensi semua mahasiswa s
 > `id_mahasiswa_mk` harus ada di tabel `mahasiswa_kelas_mk` dan sesuai dengan `mata_kuliah_id` + `id_kelas` dari jadwal.
 
 **Contoh Response:**
+
 ```json
 {
   "message": "Presensi updated successfully",
@@ -1485,54 +1570,71 @@ Batch update presensi untuk satu pertemuan — mengisi absensi semua mahasiswa s
 ## 🔵 MAHASISWA (role_id: 6)
 
 #### #5. GET `/api/akademik/tahun-akademik`
+
 Menampilkan seluruh data tahun akademik.
 
 #### #7. GET `/api/akademik/kelas`
+
 Menampilkan seluruh data kelas.
 
 #### #8. GET `/api/akademik/kelas/{id_kelas}`
+
 Menampilkan detail satu kelas.
 
 #### #13. GET `/api/akademik/nilais/mahasiswa/{user_id}`
+
 Menampilkan semua nilai matakuliah. **Hanya data sendiri.**
 
 #### #15. GET `/api/akademik/mahasiswa/{user_id}/khs`
+
 Menampilkan KHS riwayat per semester. **Hanya data sendiri.**
 
 #### #17. GET `/api/akademik/jurusan`
+
 Menampilkan seluruh Jurusan.
 
 #### #21. GET `/api/akademik/mata-kuliah?tahun_akademik_id=...`
+
 Menampilkan daftar matakuliah yang diambil mahasiswa. **Wajib** pakai query param `?tahun_akademik_id=...` (jangan tulis `/mata-kuliah/20261`).
 
 #### #22. GET `/api/akademik/mata-kuliah/{id_mk}`
+
 Detail satu matakuliah. **Hanya jika terdaftar di MK tersebut, else 403.**
 
 #### #25. GET `/api/akademik/mahasiswa-kelas`
+
 Menampilkan seluruh data plotting.
 
 #### #26. GET `/api/akademik/mahasiswa-kelas/{id}`
+
 Menampilkan detail plotting. **Hanya data sendiri.**
 
 #### #31. GET `/api/akademik/prodis`
+
 Menampilkan seluruh Prodi.
 
 #### #32. GET `/api/akademik/tahun-akademik/aktif`
+
 Menampilkan tahun akademik aktif.
 
 #### #43. GET `/api/akademik/wilayah/provinsi`
+
 Menampilkan seluruh provinsi.
 
 #### #44. GET `/api/akademik/wilayah/provinsi/{id}/kabupaten`
+
 Menampilkan kabupaten dalam satu provinsi.
 
 #### #45. GET `/api/akademik/users/me`
+
 Menampilkan profil user yang sedang login (termasuk status).
 
 #### #51. GET `/api/akademik/semester`
+
 Menampilkan seluruh data semester.
 
 #### #54. GET `/api/akademik/semester/aktif`
+
 Menampilkan hanya semester yang status-nya aktif.
 
 **Total: 17 endpoint**
@@ -1542,42 +1644,55 @@ Menampilkan hanya semester yang status-nya aktif.
 ## 🟣 DOSEN (role_id: 7)
 
 #### #5. GET `/api/akademik/tahun-akademik`
+
 Menampilkan seluruh data tahun akademik.
 
 #### #7. GET `/api/akademik/kelas`
+
 Menampilkan seluruh data kelas.
 
 #### #8. GET `/api/akademik/kelas/{id_kelas}`
+
 Menampilkan detail satu kelas.
 
 #### #9. GET `/api/akademik/kelas/{id_kelas}/mahasiswa`
+
 Menampilkan daftar mahasiswa di kelas tersebut.
 
 #### #14. POST `/api/akademik/nilais`
+
 Menambahkan Nilai Mahasiswa.
 
 #### #16. PUT `/api/akademik/pertemuan/{id_mahasiswa_mk}`
+
 Mengupdate isi absensi pertemuan p1-p16.
 
 #### #21. GET `/api/akademik/mata-kuliah`
+
 Menampilkan daftar mata kuliah. Opsional: `?tahun_akademik_id=...`.
 
 #### #22. GET `/api/akademik/mata-kuliah/{id_mk}`
+
 Menampilkan detail satu mata kuliah.
 
 #### #25. GET `/api/akademik/mahasiswa-kelas`
+
 Menampilkan seluruh data plotting.
 
 #### #26. GET `/api/akademik/mahasiswa-kelas/{id}`
+
 Menampilkan detail plotting.
 
 #### #38. GET `/api/akademik/jadwal`
+
 Menampilkan seluruh jadwal. **Dosen hanya melihat jadwal miliknya sendiri.**
 
 #### #39. GET `/api/akademik/jadwal/{id}`
+
 Menampilkan detail jadwal + daftar mahasiswa. **Dosen hanya lihat jika miliknya, else 403.**
 
 #### #45. GET `/api/akademik/users/me`
+
 Menampilkan profil user yang sedang login.
 
 #### #46. GET `/api/akademik/dosen/kelas`
@@ -1587,6 +1702,7 @@ Menampilkan daftar kelas yang diajar oleh dosen yang sedang login (difilter dari
 **Hak Akses:** Admin Pegawai, Dosen
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -1616,30 +1732,39 @@ Menampilkan daftar kelas yang diajar oleh dosen yang sedang login (difilter dari
 > **⚠️ PENTING — UNIQUE:** `username`, `email`, dan `nomor_identitas` bersifat **UNIQUE** (tidak boleh sama dengan user lain yang sudah ada). Jangan copy-paste contoh di atas mentah-mentah — ganti nilainya setiap membuat dosen baru. Jika error `422` dengan pesan _"has already been taken"_, berarti data tersebut sudah dipakai.
 
 #### #51. GET `/api/akademik/semester`
+
 Menampilkan seluruh data semester.
 
 #### #55. GET `/api/akademik/jadwal/{jadwalId}/materi`
+
 Menampilkan seluruh materi (16 pertemuan).
 
 #### #56. GET `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}`
+
 Menampilkan detail satu materi pertemuan.
 
 #### #57. PUT `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}`
+
 Simpan/update topik & deskripsi materi.
 
 #### #58. POST `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/upload`
+
 Upload file materi (PDF, DOCX, PPT, dll). Max 10MB.
 
 #### #59. DELETE `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/file`
+
 Hapus file materi yang sudah diupload.
 
 #### #60. GET `/api/akademik/materi/download/{id}`
+
 Download file materi.
 
 #### #61. POST `/api/akademik/jadwal/{jadwalId}/pertemuan/{pertemuanKe}/presensi`
+
 Batch update presensi untuk satu pertemuan — semua mahasiswa sekaligus.
 
 #### #62. GET `/api/akademik/dosen/jadwal-materi`
+
 Menampilkan seluruh jadwal + 16 pertemuan (materi & presensi) untuk dosen yang sedang login.
 
 **Hak Akses:** Dosen
@@ -1650,11 +1775,13 @@ Menampilkan seluruh jadwal + 16 pertemuan (materi & presensi) untuk dosen yang s
 | `tahun_akademik_id` | int | Filter jadwal berdasarkan tahun akademik. |
 
 **Contoh Request:**
+
 ```
 GET /api/akademik/dosen/jadwal-materi?tahun_akademik_id=20261
 ```
 
 **Contoh Response:**
+
 ```json
 [
   {
@@ -1692,11 +1819,13 @@ GET /api/akademik/dosen/jadwal-materi?tahun_akademik_id=20261
 ```
 
 #### #65. PUT `/api/akademik/dosen/jadwal/{id}/ruang`
+
 Dosen mengubah ruang kelas pada jadwal miliknya.
 
 **Hak Akses:** Dosen
 
 **JSON Body:**
+
 ```json
 {
   "ruang": "Lab Komputer 1"
@@ -1709,75 +1838,75 @@ Dosen mengubah ruang kelas pada jadwal miliknya.
 
 ## 📊 Ringkasan Akses
 
-| # | Endpoint | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|----------|---|---|---|---|---|---|---|   
-| 1 | GET `/api/akademik/users` | ✅ | - | - | - | - | - | - |
-| 2 | POST `/api/akademik/register` | ✅ | - | - | - | - | - | - |
-| 3 | PUT `/api/akademik/users/{id_user}` | ✅ | 🔒 | 🔒 | 🔒 | 🔒 | - | - |
-| 4 | POST `/api/akademik/login` | 🌐 | 🌐 | 🌐 | 🌐 | 🌐 | 🌐 | 🌐 |
-| 5 | GET `/api/akademik/tahun-akademik` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 6 | POST `/api/akademik/tahun-akademik` | ✅ | ✅ | - | - | - | - | - |
-| 7 | GET `/api/akademik/kelas` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 8 | GET `/api/akademik/kelas/{id_kelas}` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 9 | GET `/api/akademik/kelas/{id_kelas}/mahasiswa` | ✅ | ✅ | - | ✅ | - | - | ✅ |
-| 10 | POST `/api/akademik/kelas` | ✅ | ✅ | - | - | - | - | - |
-| 11 | PUT `/api/akademik/kelas/{id_kelas}` | ✅ | ✅ | - | - | - | - | - |
-| 12 | GET `/api/akademik/nilais/mahasiswa` | ✅ | ✅ | - | - | - | - | - |
-| 13 | GET `/api/akademik/nilais/mahasiswa/{user_id}` | ✅ | ✅ | - | ✅ | - | 🔒 | - |
-| 14 | POST `/api/akademik/nilais` | ✅ | - | ✅ | - | - | - | ✅ |
-| 15 | GET `/api/akademik/mahasiswa/{user_id}/khs` | ✅ | ✅ | - | ✅ | - | 🔒 | - |
-| 16 | PUT `/api/akademik/pertemuan/{id_mahasiswa_mk}` | ✅ | - | ✅ | - | - | - | ✅ |
-| 17 | GET `/api/akademik/jurusan` | ✅ | ✅ | - | ✅ | ✅ | ✅ | - |
-| 18 | POST `/api/akademik/jurusan` | ✅ | ✅ | - | - | - | - | - |
-| 19 | GET `/api/akademik/jurusan/{jurusan_id}/prodis` | ✅ | ✅ | - | - | - | - | - |
-| 20 | POST `/api/akademik/prodis` | ✅ | ✅ | - | - | - | - | - |
-| 21 | GET `/api/akademik/mata-kuliah` | ✅ | ✅ | - | ✅ | - | ✅ | ✅ |
-| 22 | GET `/api/akademik/mata-kuliah/{id_mk}` | ✅ | ✅ | - | ✅ | - | ✅ | ✅ |
-| 23 | POST `/api/akademik/mata-kuliah` | ✅ | ✅ | - | - | - | - | - |
-| 24 | PUT `/api/akademik/mata-kuliah/{id_mk}` | ✅ | ✅ | - | - | - | - | - |
-| 25 | GET `/api/akademik/mahasiswa-kelas` | ✅ | ✅ | - | ✅ | - | ✅ | ✅ |
-| 26 | GET `/api/akademik/mahasiswa-kelas/{id}` | ✅ | ✅ | - | ✅ | - | 🔒 | ✅ |
-| 27 | POST `/api/akademik/mahasiswa-kelas` | ✅ | ✅ | - | - | - | - | - |
-| 28 | PUT `/api/akademik/mahasiswa-kelas/{id}` | ✅ | ✅ | - | - | - | - | - |
-| 29 | DELETE `/api/akademik/mahasiswa-kelas/{id}` | ✅ | ✅ | - | - | - | - | - |
-| 30 | GET `/api/akademik/users/mahasiswa/{nim}` | ✅ | ✅ | - | ✅ | ✅ | - | - |
-| 31 | GET `/api/akademik/prodis` | ✅ | ✅ | - | ✅ | ✅ | ✅ | - |
-| 32 | GET `/api/akademik/tahun-akademik/aktif` | ✅ | ✅ | - | ✅ | ✅ | ✅ | - |
-| 33 | POST `/api/akademik/mahasiswa/register` | ✅ | - | - | ✅ | - | - | - |
-| 34 | GET `/api/akademik/mahasiswa` | ✅ | ✅ | - | ✅ | - | - | - |
-| 35 | PUT `/api/akademik/mahasiswa/{id_user}/status` | ✅ | - | - | ✅ | - | - | - |
-| 36 | GET `/api/akademik/users/{id}` | ✅ | - | - | - | - | - | - |
-| 37 | POST `/api/akademik/users/{id_user}/reset-password` | ✅ | ✅ | ✅ | ✅ | - | - | - |
-| 38 | GET `/api/akademik/jadwal` | ✅ | - | ✅ | - | - | - | ✅ |
-| 39 | GET `/api/akademik/jadwal/{id}` | ✅ | - | ✅ | - | - | - | ✅ |
-| 40 | POST `/api/akademik/jadwal` | ✅ | - | ✅ | - | - | - | - |
-| 41 | PUT `/api/akademik/jadwal/{id}` | ✅ | - | ✅ | - | - | - | - |
-| 42 | DELETE `/api/akademik/jadwal/{id}` | ✅ | - | ✅ | - | - | - | - |
-| 43 | GET `/api/akademik/wilayah/provinsi` | ✅ | - | - | ✅ | - | ✅ | - |
-| 44 | GET `/api/akademik/wilayah/provinsi/{id}/kabupaten` | ✅ | - | - | ✅ | - | ✅ | - |
-| 45 | GET `/api/akademik/users/me` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 46 | GET `/api/akademik/dosen/kelas` | - | - | ✅ | - | - | - | ✅ |
-| 47 | GET `/api/akademik/dosen` | ✅ | ✅ | - | ✅ | - | - | - |
-| 48 | PUT `/api/akademik/tahun-akademik/{id}` | ✅ | ✅ | - | - | - | - | - |
-| 49 | GET `/api/akademik/dosen/beban-mengajar` | ✅ | ✅ | - | - | - | - | - |
-| 50 | POST `/api/akademik/dosen/register` | - | - | ✅ | - | - | - | - |
-| 51 | GET `/api/akademik/semester` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 52 | POST `/api/akademik/semester` | ✅ | ✅ | - | - | - | - | - |
-| 53 | PUT `/api/akademik/semester/{id}` | ✅ | ✅ | - | - | - | - | - |
-| 54 | GET `/api/akademik/semester/aktif` | ✅ | ✅ | - | ✅ | ✅ | ✅ | - |
-| 55 | GET `/api/akademik/jadwal/{jadwalId}/materi` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 56 | GET `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 57 | PUT `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 58 | POST `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/upload` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 59 | DELETE `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/file` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 60 | GET `/api/akademik/materi/download/{id}` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 61 | POST `/api/akademik/jadwal/{jadwalId}/pertemuan/{pertemuanKe}/presensi` | ✅ | ✅ | ✅ | - | - | - | ✅ |
-| 62 | GET `/api/akademik/dosen/jadwal-materi` | - | - | - | - | - | - | ✅ |
-| 63 | PUT `/api/akademik/jurusan/{id}` | ✅ | ✅ | - | - | - | - | - |
-| 64 | PUT `/api/akademik/prodis/{id}` | ✅ | ✅ | - | - | - | - | - |
-| 65 | PUT `/api/akademik/dosen/jadwal/{id}/ruang` | - | - | - | - | - | - | ✅ |
-| 66 | POST `/api/akademik/kelas/{id_kelas}/dosen` | ✅ | ✅ | - | - | - | - | - |
-| 67 | PUT `/api/akademik/kelas/{id_kelas}/dosen/{id}` | ✅ | ✅ | - | - | - | - | - |
+| #   | Endpoint                                                                | 1   | 2   | 3   | 4   | 5   | 6   | 7   |
+| --- | ----------------------------------------------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| 1   | GET `/api/akademik/users`                                               | ✅  | -   | -   | -   | -   | -   | -   |
+| 2   | POST `/api/akademik/register`                                           | ✅  | -   | -   | -   | -   | -   | -   |
+| 3   | PUT `/api/akademik/users/{id_user}`                                     | ✅  | 🔒  | 🔒  | 🔒  | 🔒  | -   | -   |
+| 4   | POST `/api/akademik/login`                                              | 🌐  | 🌐  | 🌐  | 🌐  | 🌐  | 🌐  | 🌐  |
+| 5   | GET `/api/akademik/tahun-akademik`                                      | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  |
+| 6   | POST `/api/akademik/tahun-akademik`                                     | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 7   | GET `/api/akademik/kelas`                                               | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  |
+| 8   | GET `/api/akademik/kelas/{id_kelas}`                                    | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  |
+| 9   | GET `/api/akademik/kelas/{id_kelas}/mahasiswa`                          | ✅  | ✅  | -   | ✅  | -   | -   | ✅  |
+| 10  | POST `/api/akademik/kelas`                                              | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 11  | PUT `/api/akademik/kelas/{id_kelas}`                                    | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 12  | GET `/api/akademik/nilais/mahasiswa`                                    | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 13  | GET `/api/akademik/nilais/mahasiswa/{user_id}`                          | ✅  | ✅  | -   | ✅  | -   | 🔒  | -   |
+| 14  | POST `/api/akademik/nilais`                                             | ✅  | -   | ✅  | -   | -   | -   | ✅  |
+| 15  | GET `/api/akademik/mahasiswa/{user_id}/khs`                             | ✅  | ✅  | -   | ✅  | -   | 🔒  | -   |
+| 16  | PUT `/api/akademik/pertemuan/{id_mahasiswa_mk}`                         | ✅  | -   | ✅  | -   | -   | -   | ✅  |
+| 17  | GET `/api/akademik/jurusan`                                             | ✅  | ✅  | -   | ✅  | ✅  | ✅  | -   |
+| 18  | POST `/api/akademik/jurusan`                                            | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 19  | GET `/api/akademik/jurusan/{jurusan_id}/prodis`                         | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 20  | POST `/api/akademik/prodis`                                             | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 21  | GET `/api/akademik/mata-kuliah`                                         | ✅  | ✅  | -   | ✅  | -   | ✅  | ✅  |
+| 22  | GET `/api/akademik/mata-kuliah/{id_mk}`                                 | ✅  | ✅  | -   | ✅  | -   | ✅  | ✅  |
+| 23  | POST `/api/akademik/mata-kuliah`                                        | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 24  | PUT `/api/akademik/mata-kuliah/{id_mk}`                                 | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 25  | GET `/api/akademik/mahasiswa-kelas`                                     | ✅  | ✅  | -   | ✅  | -   | ✅  | ✅  |
+| 26  | GET `/api/akademik/mahasiswa-kelas/{id}`                                | ✅  | ✅  | -   | ✅  | -   | 🔒  | ✅  |
+| 27  | POST `/api/akademik/mahasiswa-kelas`                                    | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 28  | PUT `/api/akademik/mahasiswa-kelas/{id}`                                | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 29  | DELETE `/api/akademik/mahasiswa-kelas/{id}`                             | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 30  | GET `/api/akademik/users/mahasiswa/{nim}`                               | ✅  | ✅  | -   | ✅  | ✅  | -   | -   |
+| 31  | GET `/api/akademik/prodis`                                              | ✅  | ✅  | -   | ✅  | ✅  | ✅  | -   |
+| 32  | GET `/api/akademik/tahun-akademik/aktif`                                | ✅  | ✅  | -   | ✅  | ✅  | ✅  | -   |
+| 33  | POST `/api/akademik/mahasiswa/register`                                 | ✅  | -   | -   | ✅  | -   | -   | -   |
+| 34  | GET `/api/akademik/mahasiswa`                                           | ✅  | ✅  | -   | ✅  | -   | -   | -   |
+| 35  | PUT `/api/akademik/mahasiswa/{id_user}/status`                          | ✅  | -   | -   | ✅  | -   | -   | -   |
+| 36  | GET `/api/akademik/users/{id}`                                          | ✅  | -   | -   | -   | -   | -   | -   |
+| 37  | POST `/api/akademik/users/{id_user}/reset-password`                     | ✅  | ✅  | ✅  | ✅  | -   | -   | -   |
+| 38  | GET `/api/akademik/jadwal`                                              | ✅  | -   | ✅  | -   | -   | -   | ✅  |
+| 39  | GET `/api/akademik/jadwal/{id}`                                         | ✅  | -   | ✅  | -   | -   | -   | ✅  |
+| 40  | POST `/api/akademik/jadwal`                                             | ✅  | -   | ✅  | -   | -   | -   | -   |
+| 41  | PUT `/api/akademik/jadwal/{id}`                                         | ✅  | -   | ✅  | -   | -   | -   | -   |
+| 42  | DELETE `/api/akademik/jadwal/{id}`                                      | ✅  | -   | ✅  | -   | -   | -   | -   |
+| 43  | GET `/api/akademik/wilayah/provinsi`                                    | ✅  | -   | -   | ✅  | -   | ✅  | -   |
+| 44  | GET `/api/akademik/wilayah/provinsi/{id}/kabupaten`                     | ✅  | -   | -   | ✅  | -   | ✅  | -   |
+| 45  | GET `/api/akademik/users/me`                                            | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  |
+| 46  | GET `/api/akademik/dosen/kelas`                                         | -   | -   | ✅  | -   | -   | -   | ✅  |
+| 47  | GET `/api/akademik/dosen`                                               | ✅  | ✅  | -   | ✅  | -   | -   | -   |
+| 48  | PUT `/api/akademik/tahun-akademik/{id}`                                 | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 49  | GET `/api/akademik/dosen/beban-mengajar`                                | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 50  | POST `/api/akademik/dosen/register`                                     | -   | -   | ✅  | -   | -   | -   | -   |
+| 51  | GET `/api/akademik/semester`                                            | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  | ✅  |
+| 52  | POST `/api/akademik/semester`                                           | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 53  | PUT `/api/akademik/semester/{id}`                                       | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 54  | GET `/api/akademik/semester/aktif`                                      | ✅  | ✅  | -   | ✅  | ✅  | ✅  | -   |
+| 55  | GET `/api/akademik/jadwal/{jadwalId}/materi`                            | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 56  | GET `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}`              | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 57  | PUT `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}`              | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 58  | POST `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/upload`      | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 59  | DELETE `/api/akademik/jadwal/{jadwalId}/materi/{pertemuanKe}/file`      | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 60  | GET `/api/akademik/materi/download/{id}`                                | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 61  | POST `/api/akademik/jadwal/{jadwalId}/pertemuan/{pertemuanKe}/presensi` | ✅  | ✅  | ✅  | -   | -   | -   | ✅  |
+| 62  | GET `/api/akademik/dosen/jadwal-materi`                                 | -   | -   | -   | -   | -   | -   | ✅  |
+| 63  | PUT `/api/akademik/jurusan/{id}`                                        | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 64  | PUT `/api/akademik/prodis/{id}`                                         | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 65  | PUT `/api/akademik/dosen/jadwal/{id}/ruang`                             | -   | -   | -   | -   | -   | -   | ✅  |
+| 66  | POST `/api/akademik/kelas/{id_kelas}/dosen`                             | ✅  | ✅  | -   | -   | -   | -   | -   |
+| 67  | PUT `/api/akademik/kelas/{id_kelas}/dosen/{id}`                         | ✅  | ✅  | -   | -   | -   | -   | -   |
 
 > 🌐 = Public (tanpa token)  
 > ✅ = Full access  
@@ -1789,44 +1918,44 @@ Dosen mengubah ruang kelas pada jadwal miliknya.
 
 > **Password Admin & Dosen:** Semua akun admin (role 1–5) dan dosen (role 7) menggunakan password **`admin123`**.
 
-| Role | Email | Password |
-|------|-------|----------|
-| Super Admin | superadmin@simpadu.ac.id | admin123 |
-| Admin Akademik | admin.akademik@simpadu.ac.id | admin123 |
-| Admin Pegawai | admin.pegawai@simpadu.ac.id | admin123 |
-| Admin Mahasiswa | admin.mahasiswa@simpadu.ac.id | admin123 |
-| Admin Keuangan | admin.keuangan@simpadu.ac.id | admin123 |
-| Dosen Algoritma (TI-2A) | ahmadfauzi@simpadu.ac.id | admin123 |
-| Dosen Struktur Data (TI-2A) | budisantoso@simpadu.ac.id | admin123 |
-| Dosen Algoritma (TI-2B) | citralestari@simpadu.ac.id | admin123 |
-| Dosen Pemrograman Web (TI-2B) | dimashermawan@simpadu.ac.id | admin123 |
-| Dosen Basis Data (TI-4A) | ekapermata@simpadu.ac.id | admin123 |
-| Dosen Pemrograman Web (TI-4A) | fajarsetiawan@simpadu.ac.id | admin123 |
-| Dosen Pengantar Bisnis (AB-2A) | gitapratama@simpadu.ac.id | admin123 |
-| Dosen Akuntansi Dasar (AB-2A) | hadigunawan@simpadu.ac.id | admin123 |
-| Dosen Manajemen (AB-2B) | indahmarlina@simpadu.ac.id | admin123 |
-| Dosen Kewirausahaan (AB-2B) | jokonugroho@simpadu.ac.id | admin123 |
-| Dosen Bisnis Digital (BD-2A) | kartikasari@simpadu.ac.id | admin123 |
-| Dosen E-Commerce (BD-2A) | lukmankurniawan@simpadu.ac.id | admin123 |
-| Dosen Elektronika Dasar (EL-2A) | megaramadhan@simpadu.ac.id | admin123 |
-| Dosen Mikrokontroler (EL-2A) | novianggraini@simpadu.ac.id | admin123 |
-| Dosen Elektronika Dasar (EL-4A) | rizkysaputra@simpadu.ac.id | admin123 |
-| Dosen Mikrokontroler (EL-4A) | putriwati@simpadu.ac.id | admin123 |
-| Dosen Rangkaian Listrik (TL-2A) | sitihidayat@simpadu.ac.id | admin123 |
-| Dosen Instalasi Listrik (TL-2A) | dewipurnama@simpadu.ac.id | admin123 |
-| Dosen SIM (SI-2A) | rinawijaya@simpadu.ac.id | admin123 |
-| Dosen Analisis Sistem (SI-2A) | hendrakusuma@simpadu.ac.id | admin123 |
-| Dosen Energi Terbarukan (TRPE-4A) | mayahalim@simpadu.ac.id | admin123 |
-| Dosen SI Kota (SIKC-4A) | dediputra@simpadu.ac.id | admin123 |
-| Dosen Sistem Kontrol (TRO-4A) | niasyahputra@simpadu.ac.id | admin123 |
-| Dosen Otomasi Industri (TRO-4A) | ferdynurhaliza@simpadu.ac.id | admin123 |
-| Dosen Basis Data (TI-6A) | sarasfauzi@simpadu.ac.id | admin123 |
-| Dosen Pemrograman Web (TI-6A) | antonsantoso@simpadu.ac.id | admin123 |
+| Role                              | Email                         | Password |
+| --------------------------------- | ----------------------------- | -------- |
+| Super Admin                       | superadmin@simpadu.ac.id      | admin123 |
+| Admin Akademik                    | admin.akademik@simpadu.ac.id  | admin123 |
+| Admin Pegawai                     | admin.pegawai@simpadu.ac.id   | admin123 |
+| Admin Mahasiswa                   | admin.mahasiswa@simpadu.ac.id | admin123 |
+| Admin Keuangan                    | admin.keuangan@simpadu.ac.id  | admin123 |
+| Dosen Algoritma (TI-2A)           | ahmadfauzi@simpadu.ac.id      | admin123 |
+| Dosen Struktur Data (TI-2A)       | budisantoso@simpadu.ac.id     | admin123 |
+| Dosen Algoritma (TI-2B)           | citralestari@simpadu.ac.id    | admin123 |
+| Dosen Pemrograman Web (TI-2B)     | dimashermawan@simpadu.ac.id   | admin123 |
+| Dosen Basis Data (TI-4A)          | ekapermata@simpadu.ac.id      | admin123 |
+| Dosen Pemrograman Web (TI-4A)     | fajarsetiawan@simpadu.ac.id   | admin123 |
+| Dosen Pengantar Bisnis (AB-2A)    | gitapratama@simpadu.ac.id     | admin123 |
+| Dosen Akuntansi Dasar (AB-2A)     | hadigunawan@simpadu.ac.id     | admin123 |
+| Dosen Manajemen (AB-2B)           | indahmarlina@simpadu.ac.id    | admin123 |
+| Dosen Kewirausahaan (AB-2B)       | jokonugroho@simpadu.ac.id     | admin123 |
+| Dosen Bisnis Digital (BD-2A)      | kartikasari@simpadu.ac.id     | admin123 |
+| Dosen E-Commerce (BD-2A)          | lukmankurniawan@simpadu.ac.id | admin123 |
+| Dosen Elektronika Dasar (EL-2A)   | megaramadhan@simpadu.ac.id    | admin123 |
+| Dosen Mikrokontroler (EL-2A)      | novianggraini@simpadu.ac.id   | admin123 |
+| Dosen Elektronika Dasar (EL-4A)   | rizkysaputra@simpadu.ac.id    | admin123 |
+| Dosen Mikrokontroler (EL-4A)      | putriwati@simpadu.ac.id       | admin123 |
+| Dosen Rangkaian Listrik (TL-2A)   | sitihidayat@simpadu.ac.id     | admin123 |
+| Dosen Instalasi Listrik (TL-2A)   | dewipurnama@simpadu.ac.id     | admin123 |
+| Dosen SIM (SI-2A)                 | rinawijaya@simpadu.ac.id      | admin123 |
+| Dosen Analisis Sistem (SI-2A)     | hendrakusuma@simpadu.ac.id    | admin123 |
+| Dosen Energi Terbarukan (TRPE-4A) | mayahalim@simpadu.ac.id       | admin123 |
+| Dosen SI Kota (SIKC-4A)           | dediputra@simpadu.ac.id       | admin123 |
+| Dosen Sistem Kontrol (TRO-4A)     | niasyahputra@simpadu.ac.id    | admin123 |
+| Dosen Otomasi Industri (TRO-4A)   | ferdynurhaliza@simpadu.ac.id  | admin123 |
+| Dosen Basis Data (TI-6A)          | sarasfauzi@simpadu.ac.id      | admin123 |
+| Dosen Pemrograman Web (TI-6A)     | antonsantoso@simpadu.ac.id    | admin123 |
 
 > **Password Mahasiswa:** Semua akun mahasiswa (role 6) hasil seeder menggunakan password **`mahasiswa123`**.
 > Format email mahasiswa: `{awalan_jurusan}{kode_prodi}{tahun}{urutan}@mahasiswa.ac.id` (contoh: `c00720240001@mahasiswa.ac.id`).
 > Untuk melihat daftar mahasiswa, gunakan `GET /api/akademik/mahasiswa`.
 
-| Role | Email (contoh) | Password |
-|------|-------|----------|
+| Role            | Email (contoh)               | Password     |
+| --------------- | ---------------------------- | ------------ |
 | Mahasiswa TI-2A | c00720240001@mahasiswa.ac.id | mahasiswa123 |

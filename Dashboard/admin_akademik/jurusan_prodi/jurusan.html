@@ -223,30 +223,13 @@
 
                       <div class="filter-group">
                         <label class="group-title">JURUSAN INDUK</label>
-                        <label class="checkbox-option">
-                          <input
-                            type="checkbox"
-                            name="jurusan_induk"
-                            value="elektro"
-                          />
-                          Teknik Elektro
-                        </label>
-                        <label class="checkbox-option">
-                          <input
-                            type="checkbox"
-                            name="jurusan_induk"
-                            value="bisnis"
-                          />
-                          Administrasi Bisnis
-                        </label>
-                        <label class="checkbox-option">
-                          <input
-                            type="checkbox"
-                            name="jurusan_induk"
-                            value="mesin"
-                          />
-                          Teknik Mesin
-                        </label>
+                        <div id="filter-jurusan-induk-options">
+                          <!-- Dinamis diisi dari dataJurusan via JavaScript -->
+                          <label class="checkbox-option">
+                            <input type="checkbox" name="jurusan_induk" value="" disabled />
+                            <span class="text-muted">Memuat jurusan...</span>
+                          </label>
+                        </div>
                       </div>
 
                       <div class="dropdown-footer">
@@ -496,6 +479,7 @@
         </form>
       </div>
     </div>
+    <script src="/Dashboard/config.js"></script>
     <script src="/Dashboard/admin_akademik/sidebar-loader.js"></script>
     <script src="jurusan.js"></script>
   </body>

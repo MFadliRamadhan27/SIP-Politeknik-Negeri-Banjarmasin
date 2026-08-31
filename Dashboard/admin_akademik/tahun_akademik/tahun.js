@@ -1,7 +1,12 @@
-// ==========================================================================
+﻿// ==========================================================================
 // --- KONFIGURASI UTAMA & BASE URL ---
 // ==========================================================================
-const BASE_URL = "https://hurdle-tinkling-crazy.ngrok-free.dev";
+// BASE_URL diambil dari config.js (global), yang dimuat SEBELUM file ini di
+// index.html. JANGAN deklarasikan ulang di sini — config.js sudah
+// mendeklarasikan `const BASE_URL`, dan me-redeklarasi const di scope global
+// yang sama akan melempar "SyntaxError: Identifier 'BASE_URL' has already been
+// declared" sehingga SELURUH tahun.js gagal di-parse. Jika butuh mengganti
+// backend, ubah di config.js.
 
 document.addEventListener("DOMContentLoaded", () => {
   console.log("🔄 [System] DOM selesai dimuat. Memulai inisialisasi fitur...");
@@ -71,7 +76,7 @@ async function fetchTahunAkademik(token) {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
-        "ngrok-skip-browser-warning": "true",
+
       },
     });
 
@@ -180,7 +185,7 @@ function initModalLogic(token) {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
               Accept: "application/json",
-              "ngrok-skip-browser-warning": "true",
+
             },
             body: JSON.stringify(payload),
           },
@@ -249,7 +254,7 @@ function initEditModalLogic(token) {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
               Accept: "application/json",
-              "ngrok-skip-browser-warning": "true",
+
             },
             body: JSON.stringify(dataDiperbarui),
           },
@@ -357,7 +362,7 @@ function initStatusToggleLogic(token) {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
               Accept: "application/json",
-              "ngrok-skip-browser-warning": "true",
+
             },
             body: JSON.stringify({
               id: targetIdTahun,

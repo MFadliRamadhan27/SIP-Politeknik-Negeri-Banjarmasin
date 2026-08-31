@@ -1,5 +1,4 @@
-const API_BASE_URL =
-  "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik";
+﻿const API_BASE_URL = `${API_ROOT}/api/akademik`;
 const token = localStorage.getItem("token");
 
 let allKelasData = []; // Menyimpan data asli dari API
@@ -121,7 +120,7 @@ async function fetchKelas() {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/json",
-        "ngrok-skip-browser-warning": "true",
+
       },
     });
 
@@ -592,7 +591,7 @@ async function handleTambahKelas() {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
-      "ngrok-skip-browser-warning": "true",
+
     },
     body: JSON.stringify(payload),
   });
@@ -704,7 +703,7 @@ async function editKelas(id) {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/json",
-          "ngrok-skip-browser-warning": "true",
+
         },
       });
       const responseData = await res.json();
@@ -874,7 +873,7 @@ async function handleUpdateKelas() {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
         Accept: "application/json",
-        "ngrok-skip-browser-warning": "true",
+
       },
       body: JSON.stringify(payload),
     });

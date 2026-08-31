@@ -1,7 +1,7 @@
-// ==========================================================================
+﻿// ==========================================================================
 // --- KONFIGURASI UTAMA & BASE URL API ---
 // ==========================================================================
-const BASE_URL = "https://admin4e06.vps-poliban.my.id";
+const API_BASE_URL = `${API_ROOT}/api/akademik`;
 
 let currentTab = "jurusan";
 let searchQuery = "";
@@ -26,6 +26,33 @@ document.addEventListener("DOMContentLoaded", () => {
   fetchMasterData(token);
   initTabAndSearchEvents();
 });
+
+// Fungsi untuk render filter jurusan induk secara dinamis
+function renderFilterJurusanInduk() {
+  const container = document.getElementById("filter-jurusan-induk-options");
+  if (!container) return;
+
+  if (dataJurusan.length === 0) {
+    container.innerHTML = `
+      <label class="checkbox-option">
+        <input type="checkbox" name="jurusan_induk" value="" disabled />
+        <span class="text-muted">Tidak ada data jurusan</span>
+      </label>
+    `;
+    return;
+  }
+
+  container.innerHTML = dataJurusan.map((jurusan) => {
+    const idJurusan = jurusan.id_jurusan || jurusan.id;
+    const namaJurusan = jurusan.nama_jurusan || jurusan.nama || `Jurusan ${idJurusan}`;
+    return `
+      <label class="checkbox-option">
+        <input type="checkbox" name="jurusan_induk" value="${idJurusan}" />
+        ${namaJurusan}
+      </label>
+    `;
+  }).join("");
+}
 
 // 1. Sinkronisasi Data Profil di Topbar Header
 function initUserData() {
@@ -52,14 +79,14 @@ async function fetchMasterData(token) {
 
   try {
     const [resJurusan, resProdi] = await Promise.all([
-      fetch(`${BASE_URL}/api/akademik/jurusan`, {
+      fetch(`${API_BASE_URL}/jurusan`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/json",
         },
       }),
-      fetch(`${BASE_URL}/api/akademik/prodis`, {
+      fetch(`${API_BASE_URL}/prodis`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -83,6 +110,7 @@ async function fetchMasterData(token) {
     dataJurusan = await resJurusan.json();
     dataProdi = await resProdi.json();
 
+    renderFilterJurusanInduk(); // Render filter jurusan induk setelah data dimuat
     renderTable();
   } catch (error) {
     console.error("Error Fetch:", error);
@@ -129,11 +157,33 @@ async function renderTable() { // Make renderTable async to await API calls if n
       <th style="width: 10%; text-align: center;">AKSI</th>
     `;
 
-    const filtered = dataJurusan.filter((item) =>
-      (item.nama_jurusan || item.nama || "")
+    // Helper: hitung jumlah prodi untuk satu jurusan (menangani berbagai nama field)
+    const prodiCountFor = (item) => {
+      if (item.totalProdi !== undefined) return item.totalProdi;
+      const itemId = item.id_jurusan || item.id;
+      return dataProdi.filter((p) => {
+        const pId = p.id_jurusan || p.jurusan_id || p.id_jurusan_induk;
+        return String(pId) === String(itemId);
+      }).length;
+    };
+
+    // Baca filter status kepemilikan prodi (radio "status_prodi")
+    const statusProdi =
+      document.querySelector(
+        "#filterDropdownJurusan input[name='status_prodi']:checked",
+      )?.value || "semua";
+
+    const filtered = dataJurusan.filter((item) => {
+      const matchSearch = (item.nama_jurusan || item.nama || "")
         .toLowerCase()
-        .includes(searchQuery.toLowerCase()),
-    );
+        .includes(searchQuery.toLowerCase());
+      if (!matchSearch) return false;
+
+      const count = prodiCountFor(item);
+      if (statusProdi === "memiliki" && count === 0) return false;
+      if (statusProdi === "belum" && count > 0) return false;
+      return true;
+    });
 
     // Proses Pengurutan (Sorting)
     filtered.sort((a, b) => {
@@ -148,13 +198,9 @@ async function renderTable() { // Make renderTable async to await API calls if n
         currentSort === "prodi_count_asc" ||
         currentSort === "prodi_count_desc"
       ) {
-        const getCount = (item) => {
-          if (item.totalProdi !== undefined) return item.totalProdi;
-          return dataProdi.filter((p) => p.id_jurusan === item.id).length;
-        };
         return currentSort === "prodi_count_asc"
-          ? getCount(a) - getCount(b)
-          : getCount(b) - getCount(a);
+          ? prodiCountFor(a) - prodiCountFor(b)
+          : prodiCountFor(b) - prodiCountFor(a);
       }
       return 0;
     });
@@ -166,7 +212,8 @@ async function renderTable() { // Make renderTable async to await API calls if n
     }
 
     filtered.forEach((item, index) => {
-      const count = dataProdi.filter((p) => p.id_jurusan === item.id).length;
+      const itemId = item.id_jurusan || item.id;
+      const count = prodiCountFor(item);
       const totalDisplay =
         item.totalProdi !== undefined ? item.totalProdi : count;
       const badgeClass = totalDisplay > 0 ? "has-prodi" : "no-prodi";
@@ -200,7 +247,7 @@ async function renderTable() { // Make renderTable async to await API calls if n
 
     // Ambil semua checkbox jenjang dan jurusan yang dicentang saat ini
     const checkedJenjang = Array.from(document.querySelectorAll("#filterDropdownProdi input[name='jenjang']:checked")).map(cb => cb.value.toUpperCase());
-    const checkedJurusan = Array.from(document.querySelectorAll("#filterDropdownProdi input[name='jurusan_induk']:checked")).map(cb => cb.value.toLowerCase());
+    const checkedJurusanIds = Array.from(document.querySelectorAll("#filterDropdownProdi input[name='jurusan_induk']:checked")).map(cb => cb.value);
 
     let filtered = dataProdi.filter((item) => {
       const namaProdi = (item.nama_prodi || item.nama || "").toLowerCase();
@@ -214,13 +261,10 @@ async function renderTable() { // Make renderTable async to await API calls if n
         if (!matchJenjang) return false;
       }
 
-      // 2. Logika Filter Jurusan Induk
-      if (checkedJurusan.length > 0) {
-        const induk = dataJurusan.find((j) => j.id === item.id_jurusan);
-        const namaInduk = (item.nama_jurusan_induk || (induk ? induk.nama_jurusan || induk.nama : "")).toLowerCase();
-        
-        // Memeriksa apakah nama jurusan mengandung kata kunci value checkbox
-        const matchJurusan = checkedJurusan.some(j => namaInduk.includes(j));
+      // 2. Logika Filter Jurusan Induk (berdasarkan ID jurusan)
+      if (checkedJurusanIds.length > 0) {
+        const itemJurusanId = String(item.id_jurusan || item.jurusan_id || item.id_jurusan_induk || "");
+        const matchJurusan = checkedJurusanIds.some(id => id === itemJurusanId);
         if (!matchJurusan) return false;
       }
 
@@ -238,10 +282,12 @@ async function renderTable() { // Make renderTable async to await API calls if n
       }
       if (currentSort === "jurusan_asc") {
         const getInduk = (item) => {
-          const j = dataJurusan.find((induk) => induk.id === item.id_jurusan);
-          return (
-            item.nama_jurusan_induk || (j ? j.nama_jurusan || j.nama : "")
-          ).toLowerCase();
+          const idJurusan = item.id_jurusan || item.jurusan_id || item.id_jurusan_induk;
+          const j = dataJurusan.find((induk) =>
+            String(induk.id_jurusan) === String(idJurusan) ||
+            String(induk.id) === String(idJurusan)
+          );
+          return (j ? j.nama_jurusan || j.nama : "").toLowerCase();
         };
         return getInduk(a).localeCompare(getInduk(b));
       }
@@ -258,10 +304,25 @@ async function renderTable() { // Make renderTable async to await API calls if n
     }
 
     filtered.forEach((item, index) => {
-      const induk = dataJurusan.find((j) => j.id === item.id_jurusan);
-      const namaInduk =
-        item.nama_jurusan_induk ||
-        (induk ? induk.nama_jurusan || induk.nama : "Umum / Tidak Terikat");
+      // Fungsi helper untuk mengambil nama jurusan induk dengan menangani berbagai nama field
+      const getNamaJurusanInduk = (prodi) => {
+        // Coba beberapa kemungkinan nama field ID jurusan pada prodi
+        const idJurusan = prodi.id_jurusan || prodi.jurusan_id || prodi.id_jurusan_induk;
+
+        if (!idJurusan) return "Umum / Tidak Terikat";
+
+        // Cari di dataJurusan dengan berbagai kemungkinan nama field ID
+        const jurusan = dataJurusan.find(j =>
+          String(j.id_jurusan) === String(idJurusan) ||
+          String(j.id) === String(idJurusan)
+        );
+
+        return jurusan
+          ? (jurusan.nama_jurusan || jurusan.nama)
+          : "Umum / Tidak Terikat";
+      };
+
+      const namaInduk = getNamaJurusanInduk(item);
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
@@ -382,7 +443,7 @@ function bukaModalJurusan() {
     btnSimpan.disabled = true;
 
     try {
-      const response = await fetch(`${BASE_URL}/api/akademik/jurusan`, {
+      const response = await fetch(`${API_BASE_URL}/jurusan`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -452,7 +513,7 @@ async function openEditJurusan(id) {
 
     try {
       // Mengirimkan request PUT ke API sesuai ID jurusan
-      const response = await fetch(`${BASE_URL}/api/akademik/jurusan/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/jurusan/${id}`, {
         method: "PUT", // Atau gunakan "POST" dengan _method: "PUT" jika API mewajibkannya
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -486,26 +547,75 @@ async function openEditJurusan(id) {
 function bukaModalProdi() {
   const modal = document.getElementById("modal-tambah-prodi");
   const form = document.getElementById("form-tambah-prodi");
-  const selectJurusan = document.getElementById("select-jurusan-induk");
   const inputNama = document.getElementById("input-nama-prodi");
 
-  if (!modal || !form || !selectJurusan) return;
+  // Elemen custom select komponen untuk modal tambah
+  const selectContainer = document.getElementById("prodi-custom-select");
+  const selectTrigger = selectContainer.querySelector(".custom-select-trigger");
+  const labelTerpilih = document.getElementById("selected-jurusan-label");
+  const menuOpsi = document.getElementById("custom-options-jurusan");
+  const hiddenInputIdJurusan = document.getElementById("select-jurusan-induk");
 
-  // 1. Reset form dan render dropdown jurusan secara dinamis
+  if (!modal || !form || !selectContainer) return;
+
+  // 1. Reset form dan state dropdown
   form.reset();
-  
-  // Bersihkan opsi lama kecuali opsi petunjuk pertama
-  selectJurusan.innerHTML = '<option value="" disabled selected hidden>Pilih Jurusan Induk</option>';
-  
-  // Masukkan data jurusan induk yang tersedia dari array global dataJurusan
-  dataJurusan.forEach(jurusan => {
-    const option = document.createElement("option");
-    option.value = jurusan.id; // Menggunakan ID Jurusan sebagai value pengiriman ke API
-    option.textContent = jurusan.nama_jurusan || jurusan.nama;
-    selectJurusan.appendChild(option);
+  hiddenInputIdJurusan.value = "";
+  labelTerpilih.textContent = "Pilih Jurusan Induk";
+  labelTerpilih.style.color = "#94a3b8";
+  selectContainer.classList.remove("open");
+  menuOpsi.classList.add("hidden");
+
+  // 2. Render list pilihan Jurusan secara dinamis
+  menuOpsi.innerHTML = "";
+  dataJurusan.forEach((jurusan) => {
+    const itemNama = jurusan.nama_jurusan || jurusan.nama;
+
+    const optionRow = document.createElement("div");
+    optionRow.className = "custom-option-item";
+    optionRow.innerHTML = `<span>${itemNama}</span>`;
+
+    // Event Klik pada baris pilihan opsi
+    optionRow.addEventListener("click", (e) => {
+      e.stopPropagation();
+
+      menuOpsi.querySelectorAll(".custom-option-item").forEach(item => {
+        item.classList.remove("selected");
+        item.querySelector(".custom-option-check")?.remove();
+      });
+
+      optionRow.classList.add("selected");
+      optionRow.insertAdjacentHTML("beforeend", '<i class="fa-solid fa-check custom-option-check"></i>');
+
+      labelTerpilih.textContent = itemNama;
+      labelTerpilih.style.color = "#0f172a";
+      hiddenInputIdJurusan.value = jurusan.id;
+
+      selectContainer.classList.remove("open");
+      menuOpsi.classList.add("hidden");
+    });
+
+    menuOpsi.appendChild(optionRow);
   });
 
-  // 2. Tampilkan Modal
+  // 3. Toggle Event Dropdown
+  selectTrigger.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = selectContainer.classList.contains("open");
+    selectContainer.classList.toggle("open", !isOpen);
+    menuOpsi.classList.toggle("hidden", isOpen);
+  };
+
+  const closeDropdownOutside = (e) => {
+    if (!selectContainer.contains(e.target)) {
+      selectContainer.classList.remove("open");
+      menuOpsi.classList.add("hidden");
+      document.removeEventListener("click", closeDropdownOutside);
+    }
+  };
+  document.addEventListener("click", closeDropdownOutside);
+
+  // 4. Tampilkan Modal
   modal.classList.remove("hidden");
 
   // Handler Tombol Batal
@@ -513,28 +623,34 @@ function bukaModalProdi() {
     modal.classList.add("hidden");
   };
 
-  // 3. Handler Submit Form Tambah Prodi
+  // 5. Handler Submit Form Tambah Prodi
   form.onsubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("token") || localStorage.getItem("auth_token");
-    const idJurusanTerpilih = selectJurusan.value;
+    const idJurusanTerpilih = hiddenInputIdJurusan.value;
     const namaProdiBaru = inputNama.value.trim();
+
+    // Validasi: pastikan jurusan dipilih
+    if (!idJurusanTerpilih) {
+      alert("❌ Silakan pilih Jurusan Induk terlebih dahulu.");
+      return;
+    }
 
     const btnSimpan = document.getElementById("btn-simpan-prodi");
     btnSimpan.textContent = "Menyimpan...";
     btnSimpan.disabled = true;
 
     try {
-      const response = await fetch(`${BASE_URL}/api/akademik/prodis`, {
+      const response = await fetch(`${API_BASE_URL}/prodis`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
-        body: JSON.stringify({ 
-          jurusan_id: idJurusanTerpilih, // Sesuaikan dengan key API Anda
-          nama_prodi: namaProdiBaru 
+        body: JSON.stringify({
+          jurusan_id: idJurusanTerpilih,
+          nama_prodi: namaProdiBaru
         })
       });
 
@@ -545,7 +661,7 @@ function bukaModalProdi() {
 
       alert("Data Program Studi berhasil ditambahkan!");
       modal.classList.add("hidden");
-      
+
       // Refresh database lokal dan perbarui tabel
       await fetchMasterData(token);
 
@@ -669,7 +785,7 @@ async function openEditProdi(id) {
     btnSimpan.disabled = true;
 
     try {
-      const response = await fetch(`${BASE_URL}/api/akademik/prodis/${id}`, {
+      const response = await fetch(`${API_BASE_URL}/prodis/${id}`, {
         method: "PUT",
         headers: {
           "Authorization": `Bearer ${token}`,

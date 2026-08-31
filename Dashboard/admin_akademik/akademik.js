@@ -1,7 +1,8 @@
-// ==========================================================================
+﻿// ==========================================================================
 // CONFIGURATION API VPS SIMPADU
 // ==========================================================================
-const API_BASE_URL = "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik"; // URL VPS Poliban (Path Akademik)
+// API_BASE_URL didefinisikan di config.js (dipanggil via HTML sebelum file ini)
+const API_BASE_URL = API_ROOT + "/api/akademik";
 const API_TOKEN = localStorage.getItem("token"); // Ambil token dari localStorage setelah login
 
 // Header standar untuk request ke API backend Laravel

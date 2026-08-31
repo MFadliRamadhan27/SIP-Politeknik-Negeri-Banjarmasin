@@ -65,22 +65,7 @@
                 ></i>
               </div>
               <div class="dropdown-menu-list" id="dropdown-menu-list-tahun">
-                <div
-                  class="dropdown-item active"
-                  onclick="pilihTahun('20262 (Genap)', this)"
-                >
-                  <span>20262 (Genap)</span>
-                  <span class="badge-aktif-status">AKTIF</span>
-                  <i class="fa-solid fa-check check-icon"></i>
-                </div>
-                <div class="dropdown-item" onclick="pilihTahun('20261 (Ganjil)', this)">
-                  <span>20261 (Ganjil)</span>
-                  <i class="fa-solid fa-check check-icon"></i>
-                </div>
-                <div class="dropdown-item" onclick="pilihTahun('20252 (Genap)', this)">
-                  <span>20252 (Genap)</span>
-                  <i class="fa-solid fa-check check-icon"></i>
-                </div>
+                <!-- Opsi diisi secara dinamis dari API via populateTahunOptions() -->
               </div>
             </div>
 
@@ -102,43 +87,7 @@
                 </div>
 
                 <div class="dropdown-options-container" id="options-list-prodi">
-                  <div
-                    class="dropdown-item active"
-                    onclick="pilihProdi('Semua Program Studi', this)"
-                  >
-                    <span>Semua Program Studi</span>
-                    <i class="fa-solid fa-check check-icon"></i>
-                  </div>
-                  <div
-                    class="dropdown-item"
-                    onclick="pilihProdi('D3 Teknik Informatika', this)"
-                  >
-                    <span>D3 Teknik Informatika</span>
-                    <i class="fa-solid fa-check check-icon"></i>
-                  </div>
-                  <div
-                    class="dropdown-item"
-                    onclick="pilihProdi('D4 Sistem Informasi Kota Cerdas', this)"
-                  >
-                    <span>D4 Sistem Informasi Kota Cerdas</span>
-                    <i class="fa-solid fa-check check-icon"></i>
-                  </div>
-                  <div class="dropdown-item" onclick="pilihProdi('D3 Akuntansi', this)">
-                    <span>D3 Akuntansi</span>
-                    <i class="fa-solid fa-check check-icon"></i>
-                  </div>
-                  <div
-                    class="dropdown-item"
-                    onclick="pilihProdi('D3 Administrasi Bisnis', this)"
-                  >
-                    <span>D3 Administrasi Bisnis</span>
-                    <i class="fa-solid fa-check check-icon"></i>
-                  </div>
-                  <div
-                    class="dropdown-no-result"
-                    id="prodi-no-result"
-                    style="display: none"
-                  >
+                  <div class="dropdown-no-result" id="prodi-no-result" style="display: none">
                     Prodi tidak ditemukan
                   </div>
                 </div>
@@ -164,50 +113,8 @@
             </thead>
             <tbody id="table-body">
               <tr>
-                <td>
-                  <div class="matkul-cell">
-                    <div class="icon-wrapper blue-bg">
-                      <i class="fa-solid fa-bars-staggered"></i>
-                    </div>
-                    <div class="matkul-info">
-                      <span class="matkul-name">Administrasi Database</span>
-                      <span class="matkul-sub">3 SKS</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div class="text-main">TI-4E</div>
-                  <div class="text-sub">D3 Teknik Informatika</div>
-                </td>
-                <td>
-                  <div class="dosen-cell">
-                    <div class="avatar-mini blue-avatar">BS</div>
-                    <div class="dosen-info">
-                      <span class="dosen-name">Budi Setiawan, M.Kom</span>
-                      <span class="dosen-sub">NIP. 198610122005011001</span>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div class="progress-cell">
-                    <div class="progress-text">
-                      <span class="current-p">2</span> / 16 Pertemuan
-                    </div>
-                    <div class="progress-bar-container">
-                      <div
-                        class="progress-bar green"
-                        style="width: 12.5%"
-                      ></div>
-                    </div>
-                  </div>
-                </td>
-                <td>
-                  <div class="action-cell">
-                    <button class="btn-isi-absen">Isi Absen</button>
-                    <button class="btn-detail">
-                      <i class="fa-solid fa-table-cells-large"></i> Detail
-                    </button>
-                  </div>
+                <td colspan="5" style="text-align: center; color: #94a3b8; padding: 40px;">
+                  Memuat data dari server VPS Poliban...
                 </td>
               </tr>
             </tbody>
@@ -386,6 +293,7 @@
       </section>
     </main>
 
+    <script src="/Dashboard/config.js"></script>
     <script src="/Dashboard/admin_akademik/sidebar-loader.js"></script>
     <script src="presensi.js"></script>
   </body>

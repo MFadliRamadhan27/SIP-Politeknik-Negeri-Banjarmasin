@@ -1,7 +1,8 @@
-// ==========================================================================
+﻿// ==========================================================================
 // CONFIGURATION API VPS SIMPADU
 // ==========================================================================
-const API_BASE_URL = "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik"; // URL VPS Poliban (Path Akademik)
+// API_BASE_URL didefinisikan di config.js (dipanggil via HTML sebelum file ini)
+const API_BASE_URL = API_ROOT + "/api/akademik";
 const API_TOKEN = localStorage.getItem("token"); // Ambil token dari localStorage setelah login
 
 // Header standar untuk request ke API backend Laravel
@@ -9,7 +10,7 @@ const requestHeaders = {
   "Content-Type": "application/json",
   Accept: "application/json",
   Authorization: `Bearer ${API_TOKEN}`, // Dikirim jika endpoint API diproteksi auth:sanctum
-  "ngrok-skip-browser-warning": "true",
+
 }; // Mengganti nama variabel menjadi 'headers' agar konsisten dengan prompt
 
 // Variable global untuk menyimpan ID user yang sedang login (diperlukan untuk reset password)
@@ -462,7 +463,7 @@ async function getProfilDariVPS() {
       "Content-Type": "application/json",
       Accept: "application/json",
       Authorization: `Bearer ${token}`,
-      "ngrok-skip-browser-warning": "true",
+
     };
 
     // Sesuai Dokumentasi #45: Endpoint profil user login
@@ -547,7 +548,7 @@ function initAksiKeamananProfil() {
             "Content-Type": "application/json",
             Accept: "application/json",
             Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "ngrok-skip-browser-warning": "true",
+
           },
           body: JSON.stringify({ name, email }),
         });

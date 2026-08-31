@@ -1,4 +1,4 @@
-// ==========================================
+﻿// ==========================================
 // VARIABLE GLOBAL (Untuk Filter Tahun Tanpa Reload API)
 // ==========================================
 let globalUsersList = [];
@@ -613,14 +613,14 @@ document.addEventListener("DOMContentLoaded", function () {
         '<i class="fas fa-spinner fa-spin"></i> Memproses...';
 
       fetch(
-        "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/register",
+        `${API_ROOT}/api/akademik/register`,
         {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
             Accept: "application/json",
-            "ngrok-skip-browser-warning": "true",
+
           },
           body: JSON.stringify(payload),
         },
@@ -684,14 +684,15 @@ document.addEventListener("DOMContentLoaded", function () {
         '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
 
       fetch(
-        `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${userId}`,
+        `${API_ROOT}/api/akademik/users/${userId}`,
+
         {
           method: "PUT",
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
             Accept: "application/json",
-            "ngrok-skip-browser-warning": "true",
+
           },
           body: JSON.stringify(payload),
         },
@@ -725,13 +726,13 @@ document.addEventListener("DOMContentLoaded", function () {
     return;
   }
 
-  fetch("https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users", {
+  fetch(`${API_ROOT}/api/akademik/users`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
       "Content-Type": "application/json",
-      "ngrok-skip-browser-warning": "true",
+
     },
   })
     .then((response) => response.json())
@@ -884,13 +885,14 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!confirm("Yakin ingin menghapus data pegawai ini?")) return;
 
         fetch(
-          `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${userId}`,
+          `${API_ROOT}/api/akademik/users/${userId}`,
+
           {
             method: "DELETE",
             headers: {
               Authorization: `Bearer ${userToken}`,
               Accept: "application/json",
-              "ngrok-skip-browser-warning": "true",
+
             },
           },
         )
@@ -949,14 +951,15 @@ document.addEventListener("DOMContentLoaded", function () {
       const userToken = localStorage.getItem("token");
 
       fetch(
-        `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${userId}`,
+        `${API_ROOT}/api/akademik/users/${userId}`,
+
         {
           method: "PUT",
           headers: {
             Authorization: `Bearer ${userToken}`,
             "Content-Type": "application/json",
             Accept: "application/json",
-            "ngrok-skip-browser-warning": "true",
+
           },
           body: JSON.stringify({ status: "nonaktif" }),
         },
@@ -982,14 +985,15 @@ document.addEventListener("DOMContentLoaded", function () {
       const userToken = localStorage.getItem("token");
 
       fetch(
-        `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${userId}`,
+        `${API_ROOT}/api/akademik/users/${userId}`,
+
         {
           method: "PUT",
           headers: {
             Authorization: `Bearer ${userToken}`,
             "Content-Type": "application/json",
             Accept: "application/json",
-            "ngrok-skip-browser-warning": "true",
+
           },
           body: JSON.stringify({ status: "aktif" }),
         },

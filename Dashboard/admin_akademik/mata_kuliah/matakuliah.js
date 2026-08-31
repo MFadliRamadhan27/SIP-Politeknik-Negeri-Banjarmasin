@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const API_BASE_URL = "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik";
+  const API_BASE_URL = `${API_ROOT}/api/akademik`;
   const token = localStorage.getItem("token");
 
   // Redirect jika belum login
@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return {
       Authorization: `Bearer ${token}`,
       Accept: "application/json",
-      "ngrok-skip-browser-warning": "true",
+
     };
   }
 
@@ -87,6 +87,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // --- 3. AMBIL DATA MATA KULIAH ---
+  let allMataKuliah = []; // Simpan semua data untuk paginasi
+  let currentPage = 1;
+  const perPage = 10;
+
   async function fetchMataKuliah(searchKeyword = "") {
     const tableBody = document.getElementById("mata-kuliah-table-body");
     if (!tableBody) return;
@@ -113,18 +117,39 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       const data = await response.json();
-      tableBody.innerHTML = "";
+      allMataKuliah = Array.isArray(data) ? data : (data.data || []);
+      currentPage = 1;
+      renderTable();
 
-      if (!data || data.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Data mata kuliah tidak ditemukan.</td></tr>`;
-        return;
-      }
+    } catch (error) {
+      console.error("Detail Error:", error);
+      tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; font-weight:600;">Terjadi Kesalahan Server: "${error.message}"</td></tr>`;
+      updateInfoBar(0, 0);
+    }
+  }
 
-      // Memasukkan data ke tabel jika sukses
-      data.forEach((mk, index) => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-        <td>${index + 1}</td>
+  function renderTable() {
+    const tableBody = document.getElementById("mata-kuliah-table-body");
+    if (!tableBody) return;
+    tableBody.innerHTML = "";
+
+    const total = allMataKuliah.length;
+
+    if (total === 0) {
+      tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Data mata kuliah tidak ditemukan.</td></tr>`;
+      updateInfoBar(0, 0);
+      renderPaginasi(0);
+      return;
+    }
+
+    const start = (currentPage - 1) * perPage;
+    const end = Math.min(start + perPage, total);
+    const pageData = allMataKuliah.slice(start, end);
+
+    pageData.forEach((mk, index) => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${start + index + 1}</td>
         <td><strong>${mk.nama_mk}</strong></td>
         <td>Semester ${mk.semester}</td>
         <td>${mk.sks} SKS</td>
@@ -139,12 +164,52 @@ document.addEventListener("DOMContentLoaded", () => {
           </button>
         </td>
       `;
-        tableBody.appendChild(row);
-      });
-    } catch (error) {
-      console.error("Detail Error:", error);
-      tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#ef4444; font-weight:600;">Terjadi Kesalahan Server: "${error.message}"</td></tr>`;
+      tableBody.appendChild(row);
+    });
+
+    updateInfoBar(pageData.length, total);
+    renderPaginasi(total);
+  }
+
+  function updateInfoBar(shown, total) {
+    const currentCountEl = document.getElementById("current-count");
+    const totalCountEl = document.getElementById("total-count");
+    if (currentCountEl) currentCountEl.textContent = shown;
+    if (totalCountEl) totalCountEl.textContent = total;
+  }
+
+  function renderPaginasi(total) {
+    const container = document.getElementById("pagination-controls");
+    if (!container) return;
+    container.innerHTML = "";
+
+    const totalPages = Math.ceil(total / perPage);
+    if (totalPages <= 1) return;
+
+    // Tombol Prev
+    const btnPrev = document.createElement("button");
+    btnPrev.className = "btn-pag-nav";
+    btnPrev.innerHTML = `<i class="fas fa-chevron-left"></i>`;
+    btnPrev.disabled = currentPage === 1;
+    btnPrev.addEventListener("click", () => { currentPage--; renderTable(); });
+    container.appendChild(btnPrev);
+
+    // Nomor halaman
+    for (let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement("button");
+      btn.className = `btn-pag-num${i === currentPage ? " active" : ""}`;
+      btn.textContent = i;
+      btn.addEventListener("click", () => { currentPage = i; renderTable(); });
+      container.appendChild(btn);
     }
+
+    // Tombol Next
+    const btnNext = document.createElement("button");
+    btnNext.className = "btn-pag-nav";
+    btnNext.innerHTML = `<i class="fas fa-chevron-right"></i>`;
+    btnNext.disabled = currentPage === totalPages;
+    btnNext.addEventListener("click", () => { currentPage++; renderTable(); });
+    container.appendChild(btnNext);
   }
 
   // --- 4. AMBIL DATA PROFIL ADMIN ---
@@ -154,7 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       // Menggunakan rute global auth user backend Anda
-      const response = await fetch("https://hurdle-tinkling-crazy.ngrok-free.dev/api/user", {
+      const response = await fetch(`${API_ROOT}/api/user`, {
         method: "GET",
         headers: getAuthHeaders(),
       });

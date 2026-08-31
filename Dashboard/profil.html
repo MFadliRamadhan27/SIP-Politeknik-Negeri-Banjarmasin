@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -538,6 +538,7 @@
       </main>
     </div>
 
+    <script src="config.js"></script>
     <script src="dashboard.js"></script>
 
     <script>
@@ -545,6 +546,7 @@
       // 1. SCRIPT AMBIL DATA DARI DATABASE VIA API (FETCH)
       // ========================================================
       document.addEventListener("DOMContentLoaded", function () {
+        const API_BASE_URL = API_ROOT; // URL Basis API dari config.js
         const token = localStorage.getItem("token");
         const userSession = JSON.parse(localStorage.getItem("user"));
         const storedName = localStorage.getItem("name") || "Kelompok 1";
@@ -585,17 +587,13 @@
         lockProfilePageSidebar();
 
         // Mengambil detail user berdasarkan id dari database melalui Endpoint API #36
-        fetch(
-          `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${userSession.id}`,
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-              Accept: "application/json",
-              "Content-Type": "application/json",
-            },
+        fetch(`${API_BASE_URL}/api/akademik/users/${userSession.id}`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
           },
-        )
+        })
           .then((response) => {
             if (!response.ok) {
               throw new Error("Gagal mengambil data dari API");
@@ -674,21 +672,18 @@
             btnSimpan.innerText = "Memproses...";
             btnSimpan.disabled = true;
 
-            fetch(
-              `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${idUser}`,
-              {
-                method: "PUT",
-                headers: {
-                  "Content-Type": "application/json",
-                  Authorization: `Bearer ${token}`,
-                  Accept: "application/json",
-                },
-                body: JSON.stringify({
-                  name: namaBaru,
-                  email: emailBaru,
-                }),
+            fetch(`${API_BASE_URL}/api/akademik/users/${idUser}`, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+                Accept: "application/json",
               },
-            )
+              body: JSON.stringify({
+                name: namaBaru,
+                email: emailBaru,
+              }),
+            })
               .then(async (response) => {
                 if (!response.ok) {
                   const alasanGagal = await bacaPesanError(response);
@@ -697,7 +692,9 @@
                 return response.json();
               })
               .then((data) => {
-                alert("Berhasil! Perubahan informasi pribadi Anda telah disimpan.");
+                alert(
+                  "Berhasil! Perubahan informasi pribadi Anda telah disimpan.",
+                );
                 localStorage.setItem("user_id", idUser);
                 localStorage.setItem("name", namaBaru);
                 localStorage.setItem("email", emailBaru);
@@ -735,7 +732,7 @@
             }
 
             fetch(
-              `https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik/users/${userSession.id}/reset-password`,
+              `${API_BASE_URL}/api/akademik/users/${userSession.id}/reset-password`,
               {
                 method: "POST",
                 headers: {

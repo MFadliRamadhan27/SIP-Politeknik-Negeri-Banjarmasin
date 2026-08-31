@@ -1,7 +1,6 @@
-// d:\Semester 4\PBL\projectsimpadu\Dashboard\admin_akademik\dosen\dosen.js
-
-const API_BASE_URL =
-  "https://hurdle-tinkling-crazy.ngrok-free.dev/api/akademik";
+﻿﻿// d:\Semester 4\PBL\projectsimpadu\Dashboard\admin_akademik\dosen\dosen.js
+// API_BASE_URL didefinisikan di config.js (dipanggil via HTML sebelum file ini)
+const API_BASE_URL = API_ROOT + "/api/akademik";
 const API_TOKEN = localStorage.getItem("token");
 
 let allDosenData = []; // Global State Data Master
@@ -13,7 +12,7 @@ const requestHeaders = {
   "Content-Type": "application/json",
   Accept: "application/json",
   Authorization: `Bearer ${API_TOKEN}`,
-  "ngrok-skip-browser-warning": "true",
+
 };
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -73,7 +72,7 @@ async function loadDosenPengajarData() {
       "Content-Type": "application/json",
       Accept: "application/json",
       Authorization: `Bearer ${token}`,
-      "ngrok-skip-browser-warning": "true",
+
     };
 
     // Mengambil data beban, tahun, dosen, matkul, dan kelas secara paralel
@@ -109,42 +108,44 @@ async function loadDosenPengajarData() {
       );
     }
 
-    const bebanJson = await bebanResponse.json();
+    const dosenJson = await dosenResponse.json(); // All active lecturers
+    const bebanJson = await bebanResponse.json(); // Lecturers with teaching loads
     const tahunJson = await tahunResponse.json();
-    const dosenJson = await dosenResponse.json();
     const mkJson = await mkResponse.json();
     const kelasJson = await kelasResponse.json();
 
-    // Unboxing data jika dibungkus oleh objek wrapper Laravel { data: [...] }
-    allDosenData = Array.isArray(bebanJson) ? bebanJson : bebanJson.data || [];
-    const dataTahun = Array.isArray(tahunJson)
-      ? tahunJson
-      : tahunJson.data || [];
-    const dataDosen = Array.isArray(dosenJson)
-      ? dosenJson
-      : dosenJson.data || [];
+    // 1. Unbox semua data dari respons API
+    const allActiveDosen = Array.isArray(dosenJson) ? dosenJson : dosenJson.data || [];
+    const dataBebanMengajar = Array.isArray(bebanJson) ? bebanJson : bebanJson.data || [];
+    const dataTahun = Array.isArray(tahunJson) ? tahunJson : tahunJson.data || [];
     const dataMK = Array.isArray(mkJson) ? mkJson : mkJson.data || [];
-    const dataKelas = Array.isArray(kelasJson)
-      ? kelasJson
-      : kelasJson.data || [];
+    const dataKelas = Array.isArray(kelasJson) ? kelasJson : kelasJson.data || [];
 
-    if (
-      !Array.isArray(allDosenData) ||
-      !Array.isArray(dataTahun) ||
-      !Array.isArray(dataDosen)
-    ) {
-      throw new Error(
-        "Format data yang diterima dari API bukan berupa Array valid.",
-      );
+    if (!Array.isArray(allActiveDosen) || !Array.isArray(dataBebanMengajar) || !Array.isArray(dataTahun)) {
+      throw new Error("Format data yang diterima dari API bukan berupa Array valid.");
     }
 
-    // Distribusikan data ke generator penyuplai list custom dropdown
+    // 2. Buat map untuk pencarian cepat beban mengajar berdasarkan ID dosen
+    const bebanMap = new Map();
+    dataBebanMengajar.forEach(item => {
+        bebanMap.set(item.dosen.id, item.mata_kuliah);
+    });
+
+    // 3. Gabungkan semua dosen aktif dengan data beban mengajarnya untuk menjadi data master
+    allDosenData = allActiveDosen.map(dosen => {
+        return {
+            dosen: dosen,
+            mata_kuliah: bebanMap.get(dosen.id) || [] // Attach teaching load or empty array
+        };
+    });
+
+    // 4. Populasikan elemen UI dengan data yang telah diambil
     populateCustomTahunFilter(dataTahun);
     populateCustomProdiFilter(allDosenData);
-
+    
     // Populasi pilihan untuk modal Tambah & Edit
-    populateLecturerDropdown(dataDosen);
-    populateTambahModalOptions(dataDosen, dataMK, dataKelas);
+    populateLecturerDropdown(allActiveDosen);
+    populateTambahModalOptions(allActiveDosen, dataMK, dataKelas);
   } catch (error) {
     console.error("Detail Kendala Fetching:", error);
     tableBody.innerHTML = `
@@ -298,7 +299,7 @@ function initTambahDosenModal() {
         headers: {
           Authorization: `Bearer ${currentToken}`,
           Accept: "application/json",
-          "ngrok-skip-browser-warning": "true",
+
         },
       });
 
@@ -383,7 +384,7 @@ function initTambahDosenModal() {
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
-          "ngrok-skip-browser-warning": "true",
+
           Authorization: `Bearer ${localStorage.getItem("token") || API_TOKEN}`,
         },
         body: JSON.stringify(payload),
@@ -452,35 +453,53 @@ function applyFilters() {
 
   if (!Array.isArray(allDosenData)) return;
 
-  currentFilteredData = allDosenData
-    .map((item) => {
-      if (!item.mata_kuliah) return { ...item, mata_kuliah: [] };
+  const tempFlattenedRows = [];
 
-      const filteredMK = item.mata_kuliah.filter((mk) => {
-        const matchesSearch =
-          (item.dosen?.name &&
-            item.dosen.name.toLowerCase().includes(searchTerm)) ||
-          (item.dosen?.nomor_identitas &&
-            item.dosen.nomor_identitas.toLowerCase().includes(searchTerm)) ||
-          (mk.nama_mk && mk.nama_mk.toLowerCase().includes(searchTerm)) ||
-          (mk.kelas?.kode_kelas &&
-            mk.kelas.kode_kelas.toLowerCase().includes(searchTerm));
+  allDosenData.forEach(item => {
+      const dosen = item.dosen;
+      const mataKuliahList = item.mata_kuliah;
 
-        const matchesTahun =
-          !tahunFilter ||
-          (mk.tahun_akademik?.id &&
-            mk.tahun_akademik.id.toString() === tahunFilter);
-        const matchesProdi =
-          !prodiFilter ||
-          (mk.prodi?.id && mk.prodi.id.toString() === prodiFilter);
-        const matchesSemester = matchSemesterLogic(mk, semesterFilter);
+      // Check if lecturer's name/NIP matches search term
+      const dosenMatchesSearch =
+          (dosen?.name && dosen.name.toLowerCase().includes(searchTerm)) ||
+          (dosen?.nomor_identitas && dosen.nomor_identitas.toLowerCase().includes(searchTerm));
 
-        return matchesSearch && matchesTahun && matchesProdi && matchesSemester;
-      });
-      return { ...item, mata_kuliah: filteredMK };
-    })
-    .filter((item) => item.mata_kuliah.length > 0);
+      if (mataKuliahList.length > 0) {
+          let hasMatchingMk = false;
+          mataKuliahList.forEach(mk => {
+              const mkMatchesSearch =
+                  (mk.nama_mk && mk.nama_mk.toLowerCase().includes(searchTerm)) ||
+                  (mk.kelas?.kode_kelas && mk.kelas.kode_kelas.toLowerCase().includes(searchTerm));
 
+              const mkMatchesTahun =
+                  !tahunFilter ||
+                  (mk.tahun_akademik?.id && mk.tahun_akademik.id.toString() === tahunFilter);
+              const mkMatchesProdi =
+                  !prodiFilter ||
+                  (mk.prodi?.id && mk.prodi.id.toString() === prodiFilter);
+              const mkMatchesSemester = matchSemesterLogic(mk, semesterFilter);
+
+              if ((dosenMatchesSearch || mkMatchesSearch) && mkMatchesTahun && mkMatchesProdi && mkMatchesSemester) {
+                  tempFlattenedRows.push({ dosen, mk, isPlaceholder: false });
+                  hasMatchingMk = true;
+              }
+          });
+          // Jika dosen memiliki mata kuliah tetapi tidak ada yang cocok dengan filter,
+          // dan nama/NIP-nya cocok dengan pencarian, tampilkan dengan placeholder.
+          // Ini memastikan dosen tidak hilang hanya karena mata kuliahnya difilter.
+          if (!hasMatchingMk && dosenMatchesSearch) {
+              tempFlattenedRows.push({ dosen, mk: null, isPlaceholder: true });
+          }
+      } else {
+          // Dosen sama sekali tidak memiliki beban mengajar.
+          // Tampilkan jika nama/NIP-nya cocok dengan istilah pencarian.
+          if (dosenMatchesSearch) {
+              tempFlattenedRows.push({ dosen, mk: null, isPlaceholder: true });
+          }
+      }
+  });
+
+  currentFilteredData = tempFlattenedRows;
   renderDosenTable(currentFilteredData);
 }
 
@@ -681,20 +700,9 @@ function renderDosenTable(dosenData) {
   if (!tableBody) return;
 
   tableBody.innerHTML = "";
-
-  // 1. Flatten Data: Struktur data bersarang dipecah jadi baris tunggal
-  const flattenedRows = [];
-  dosenData.forEach((item) => {
-    const dosen = item.dosen;
-    const mataKuliahList = item.mata_kuliah;
-    if (!dosen || !mataKuliahList) return;
-
-    mataKuliahList.forEach((mk) => {
-      flattenedRows.push({ dosen, mk });
-    });
-  });
-
-  const totalRecords = flattenedRows.length;
+  
+  // dosenData is already filtered and flattened by applyFilters
+  const totalRecords = dosenData.length;
 
   const currentCountEl = document.getElementById("current-count");
   const totalCountEl = document.getElementById("total-count");
@@ -713,90 +721,121 @@ function renderDosenTable(dosenData) {
   if (currentPage > totalPages) currentPage = totalPages;
 
   const startIndex = (currentPage - 1) * rowsPerPage;
-  const endIndex = Math.min(startIndex + rowsPerPage, totalRecords);
-  const paginatedRows = flattenedRows.slice(startIndex, endIndex);
+  const endIndex = Math.min(startIndex + rowsPerPage, totalRecords); // Corrected to use totalRecords
+  const paginatedRows = dosenData.slice(startIndex, endIndex); // Slice directly from filtered data
 
   // 3. Update Text Keterangan Sisi Kiri Footer
   if (currentCountEl) currentCountEl.innerText = paginatedRows.length;
   if (totalCountEl) totalCountEl.innerText = totalRecords;
 
   // 4. Render Data Ke Tabel DOM
-  let lastDosenId = null;
+    let lastDosenId = null;
 
-  paginatedRows.forEach((rowObj) => {
-    const dosen = rowObj.dosen;
-    const mk = rowObj.mk;
-    const row = document.createElement("tr");
+    paginatedRows.forEach((rowObj) => {
+        const dosen = rowObj.dosen;
+        const mk = rowObj.mk;
+        const isPlaceholder = rowObj.isPlaceholder;
+        const row = document.createElement("tr");
 
-    const mkSem = getSemesterNumber(mk);
-    const semLabel = /^[1-8]$/.test(mkSem)
-      ? `Sms ${mkSem} (${parseInt(mkSem) % 2 !== 0 ? "Ganjil" : "Genap"})`
-      : "—";
+        const isFirstCellForLecturer = dosen.id !== lastDosenId;
+        lastDosenId = dosen.id;
 
-    const isFirstCellForLecturer = dosen.id !== lastDosenId;
-    lastDosenId = dosen.id;
+        if (isPlaceholder) {
+            row.innerHTML = `
+                <td>
+                    ${
+                        isFirstCellForLecturer
+                            ? `
+                        <div class="dosen-profile-cell">
+                            <div class="avatar-circle ${getAvatarColorClass(dosen?.name)}">${getInitials(dosen?.name)}</div>
+                            <div class="dosen-meta">
+                                <span class="dosen-name">${dosen.name}</span>
+                                <span class="dosen-nip">NIP. ${dosen.nomor_identitas || "-"}</span>
+                            </div>
+                        </div>
+                    `
+                            : ""
+                    }
+                </td>
+                <td colspan="3" style="text-align: center; color: #64748b; font-style: italic; padding: 16px 20px;">Belum ada beban mengajar yang dialokasikan.</td>
+                <td>
+                    <div class="action-buttons" style="text-align:center">
+                        <button class="btn-action view-btn"
+                                data-dosen-name="${dosen.name || ""}"
+                                data-dosen-nip="${dosen.nomor_identitas || "-"}">
+                            <i class="far fa-eye"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+        } else {
+            const mkSem = getSemesterNumber(mk);
+            const semLabel = /^[1-8]$/.test(mkSem)
+                ? `Sms ${mkSem} (${parseInt(mkSem) % 2 !== 0 ? "Ganjil" : "Genap"})`
+                : "—";
 
-    row.innerHTML = `
-      <td>
-        ${
-          isFirstCellForLecturer
-            ? `
-          <div class="dosen-profile-cell">
-            <div class="avatar-circle ${getAvatarColorClass(dosen?.name)}">${getInitials(dosen?.name)}</div>
-            <div class="dosen-meta">
-              <span class="dosen-name">${dosen.name}</span>
-              <span class="dosen-nip">NIP. ${dosen.nomor_identitas || "-"}</span>
-            </div>
-          </div>
-        `
-            : ""
+            row.innerHTML = `
+                <td>
+                    ${
+                        isFirstCellForLecturer
+                            ? `
+                        <div class="dosen-profile-cell">
+                            <div class="avatar-circle ${getAvatarColorClass(dosen?.name)}">${getInitials(dosen?.name)}</div>
+                            <div class="dosen-meta">
+                                <span class="dosen-name">${dosen.name}</span>
+                                <span class="dosen-nip">NIP. ${dosen.nomor_identitas || "-"}</span>
+                            </div>
+                        </div>
+                    `
+                            : ""
+                    }
+                </td>
+                <td>
+                    <div class="mk-cell">
+                        <span class="mk-name">${mk.nama_mk}</span>
+                        <span class="badge-sks">${mk.sks} SKS</span>
+                    </div>
+                </td>
+                <td>
+                    <div class="kelas-cell">
+                        <span class="kelas-code">${mk.kelas?.kode_kelas || "-"} <span class="prodi-slash">/ ${mk.prodi?.nama_prodi || "-"}</span></span>
+                        <span class="kelas-tahun">TA: ${mk.tahun_akademik?.id || "-"} — ${semLabel}</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge-peserta ${getPesertaBadgeClass(mk.jumlah_mahasiswa, mk.kelas?.kapasitas_mahasiswa || 40)}">
+                        ${mk.jumlah_mahasiswa} Mahasiswa
+                    </span>
+                </td>
+                <td>
+                    <div class="action-buttons" style="text-align:center">
+                        <button class="btn-action view-btn"
+                                data-dosen-name="${dosen.name || ""}"
+                                data-dosen-nip="${dosen.nomor_identitas || "-"}"
+                                data-mk-name="${mk.nama_mk || ""}"
+                                data-mk-sks="${mk.sks || 0}"
+                                data-kelas-code="${mk.kelas?.kode_kelas || "-"}"
+                                data-prodi-name="${mk.prodi?.nama_prodi || "-"}"
+                                data-tahun-id="${mk.tahun_akademik?.id || "-"}"
+                                data-tahun-sem="${semLabel}"
+                                data-jumlah-mhs="${mk.jumlah_mahasiswa || 0}">
+                            <i class="far fa-eye"></i>
+                        </button>
+                        <button class="btn-action btn-edit"
+                                data-id-jadwal="${mk.id_jadwal || ""}"
+                                data-id-kelas="${mk.kelas?.id || ""}"
+                                data-dosen-id="${dosen.id || ""}"
+                                data-dosen-name="${dosen.name || ""}"
+                                data-mk-name="${mk.nama_mk || ""}"
+                                data-kelas-code="${mk.kelas?.kode_kelas || ""}">
+                            <i class="fas fa-pencil-alt"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
         }
-      </td>
-      <td>
-        <div class="mk-cell">
-          <span class="mk-name">${mk.nama_mk}</span>
-          <span class="badge-sks">${mk.sks} SKS</span>
-        </div>
-      </td>
-      <td>
-        <div class="kelas-cell">
-          <span class="kelas-code">${mk.kelas?.kode_kelas || "-"} <span class="prodi-slash">/ ${mk.prodi?.nama_prodi || "-"}</span></span>
-          <span class="kelas-tahun">TA: ${mk.tahun_akademik?.id || "-"} — ${semLabel}</span>
-        </div>
-      </td>
-      <td>
-        <span class="badge-peserta ${getPesertaBadgeClass(mk.jumlah_mahasiswa, mk.kelas?.kapasitas_mahasiswa || 40)}">
-          ${mk.jumlah_mahasiswa} Mahasiswa
-        </span>
-      </td>
-      <td>
-        <div class="action-buttons" style="text-align:center">
-          <button class="btn-action view-btn" 
-                  data-dosen-name="${dosen.name || ""}" 
-                  data-dosen-nip="${dosen.nomor_identitas || "-"}"
-                  data-mk-name="${mk.nama_mk || ""}"
-                  data-mk-sks="${mk.sks || 0}"
-                  data-kelas-code="${mk.kelas?.kode_kelas || "-"}"
-                  data-prodi-name="${mk.prodi?.nama_prodi || "-"}"
-                  data-tahun-id="${mk.tahun_akademik?.id || "-"}"
-                  data-tahun-sem="${semLabel}"
-                  data-jumlah-mhs="${mk.jumlah_mahasiswa || 0}">
-            <i class="far fa-eye"></i>
-          </button>
-          <button class="btn-action btn-edit" 
-                  data-id-jadwal="${mk.id_jadwal || ""}"
-                  data-id-kelas="${mk.kelas?.id || ""}"
-                  data-dosen-id="${dosen.id || ""}"
-                  data-dosen-name="${dosen.name || ""}"
-                  data-mk-name="${mk.nama_mk || ""}"
-                  data-kelas-code="${mk.kelas?.kode_kelas || ""}">
-            <i class="fas fa-pencil-alt"></i>
-          </button>
-        </div>
-      </td>
-    `;
-    tableBody.appendChild(row);
-  });
+        tableBody.appendChild(row);
+    });
 
   // 5. Gambar Ulang Navigasi Kontrol
   renderPaginationControls(totalPages);
@@ -1007,7 +1046,7 @@ document.addEventListener("DOMContentLoaded", () => {
             "Content-Type": "application/json",
             Accept: "application/json",
             Authorization: `Bearer ${localStorage.getItem("token")}`,
-            "ngrok-skip-browser-warning": "true",
+
           },
           body: JSON.stringify(dataPayload),
         },

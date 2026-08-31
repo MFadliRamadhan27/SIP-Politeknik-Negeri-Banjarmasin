@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nilai Mahasiswa - SIMPADU POLIBAN</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="/Dashboard/admin_akademik/akademik.css" />
+    <link rel="stylesheet" href="nilai.css" />
+  </head>
+  <body>
+    <div class="dashboard-layout-container dashboard-container">
+      <div id="sidebar-container" class="sidebar-left-panel"></div>
+
+      <main class="main-right-panel main-content">
+        <header class="content-header">
+          <div class="header-left">
+            <i class="fas fa-bars sidebar-toggle-icon"></i>
+            <div class="header-title-stack">
+              <span class="breadcrumb">Akademik / Data Master</span>
+              <h2 class="page-title">Nilai Mahasiswa</h2>
+            </div>
+          </div>
+          <div class="header-profile">
+            <div class="user-info-text">
+              <span class="user-name" id="admin-name">Admin Akademik</span>
+              <span class="user-role">Admin Academic</span>
+            </div>
+            <div class="user-avatar-badge-blue" id="admin-avatar">AA</div>
+          </div>
+        </header>
+
+        <div class="data-card">
+          <div class="filter-action-bar">
+            <div class="search-box">
+              <i class="fas fa-search search-icon"></i>
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Cari NIM atau Nama Mahasiswa..."
+              />
+            </div>
+
+            <div class="filter-dropdowns">
+              <div class="custom-dropdown" id="dropdown-kelas">
+                <div class="dropdown-trigger">
+                  <span id="selected-kelas">Semua Kelas</span>
+                  <i class="fas fa-chevron-down arrow-icon"></i>
+                </div>
+                <div class="dropdown-menu-list" id="kelas-menu">
+                  <ul id="kelas-list-container">
+                    <li class="active" data-value="">Semua Kelas</li>
+                  </ul>
+                </div>
+                <input type="hidden" id="filter-kelas" value="" />
+              </div>
+
+              <div class="custom-dropdown" id="dropdown-matkul">
+                <div class="dropdown-trigger">
+                  <span id="selected-matkul">Semua Mata Kuliah</span>
+                  <i class="fas fa-chevron-down arrow-icon"></i>
+                </div>
+                <div class="dropdown-menu-list" id="matkul-menu">
+                  <ul id="matkul-list-container">
+                    <li class="active" data-value="">Semua Mata Kuliah</li>
+                  </ul>
+                </div>
+                <input type="hidden" id="filter-matkul" value="" />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-container-custom">
+            <table class="styled-table-custom">
+              <thead>
+                <tr>
+                  <th>MAHASISWA</th>
+                  <th>MATA KULIAH</th>
+                  <th>KELAS</th>
+                  <th style="text-align: center">NILAI AKHIR</th>
+                  <th style="text-align: center">GRADE</th>
+                  <th>KETERANGAN</th>
+                  <th style="text-align: center">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="nilai-table-body">
+                <!-- Data akan dimuat via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer-pagination">
+            <div class="pagination-info">
+              Menampilkan <span id="current-count">0</span> dari total
+              <span id="total-count">0</span> Data Nilai
+            </div>
+            <div id="pagination-controls" class="pagination-buttons"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- MODAL UBAH NILAI MAHASISWA -->
+    <div class="modal-overlay" id="modal-edit-nilai">
+      <div class="modal-card-custom">
+        <div class="modal-header-custom">
+          <div class="icon-title-wrapper">
+            <div class="modal-header-icon">
+              <i class="fas fa-file-signature"></i>
+            </div>
+            <div class="modal-header-text">
+              <h3>Ubah Nilai Mahasiswa</h3>
+              <p>Lakukan perubahan nilai pada kolom di bawah ini.</p>
+            </div>
+          </div>
+          <button class="modal-close-btn" id="btn-close-modal">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <form id="form-edit-nilai">
+          <div class="modal-body-custom">
+            <input type="hidden" id="edit-user-id" />
+            <input type="hidden" id="edit-mk-id" />
+            <input type="hidden" id="edit-kelas-id" />
+
+            <div class="info-row-grid">
+              <div class="info-block">
+                <span class="info-label">Nama Mahasiswa</span>
+                <span class="info-value" id="edit-mhs-nama">-</span>
+              </div>
+              <div class="info-block">
+                <span class="info-label">NIM</span>
+                <span class="info-value" id="edit-mhs-nim">-</span>
+              </div>
+              <div class="info-block">
+                <span class="info-label">Mata Kuliah</span>
+                <span class="info-value" id="edit-mk-nama">-</span>
+              </div>
+              <div class="info-block">
+                <span class="info-label">Kelas</span>
+                <span class="info-value" id="edit-kelas-nama">-</span>
+              </div>
+            </div>
+
+            <div class="form-grid-modal">
+              <div class="form-group-modal">
+                <label for="edit-nilai-akhir">Nilai Akhir (0 - 100) <span class="required">*</span></label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  id="edit-nilai-akhir"
+                  class="form-control-modal"
+                  placeholder="Contoh: 85.5"
+                  required
+                />
+              </div>
+
+              <div class="form-group-modal">
+                <label for="edit-grade">Grade <span class="required">*</span></label>
+                <select id="edit-grade" class="form-control-modal" required>
+                  <option value="">-- Pilih Grade --</option>
+                  <option value="A">A</option>
+                  <option value="B+">B+</option>
+                  <option value="B">B</option>
+                  <option value="C+">C+</option>
+                  <option value="C">C</option>
+                  <option value="D">D</option>
+                  <option value="E">E</option>
+                </select>
+              </div>
+
+              <div class="form-group-modal span-2">
+                <label for="edit-keterangan">Keterangan</label>
+                <select id="edit-keterangan" class="form-control-modal">
+                  <option value="Lulus">Lulus</option>
+                  <option value="Tidak Lulus">Tidak Lulus</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer-custom">
+            <button type="button" class="btn-modal-cancel" id="btn-cancel-modal">
+              Batal
+            </button>
+            <button type="submit" class="btn-modal-submit">
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="/Dashboard/config.js"></script>
+    <script src="/Dashboard/admin_akademik/sidebar-loader.js"></script>
+    <script src="nilai.js"></script>
+  </body>
+</html>
